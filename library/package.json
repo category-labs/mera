@@ -68,7 +68,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.10",
     "@wagmi/core": "3.6.9",
     "publint": "0.3.25",
     "react-native-passkey": "3.6.2",

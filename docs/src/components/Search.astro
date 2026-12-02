@@ -116,16 +116,16 @@ const suggestions = suggestedSlugs.map((slug) => {
       outline-offset: -1px;
       background-color: var(--sl-color-black);
     }
+    .suggestion:hover,
+    .suggestion:focus-within {
+      outline-color: var(--sl-color-accent-high);
+      background-color: var(--sl-color-accent-low);
+    }
     .suggestions-list > li:first-child .suggestion {
       border-radius: var(--suggestion-corners) var(--suggestion-corners) 0 0;
     }
     .suggestions-list > li:last-child .suggestion {
       border-radius: 0 0 var(--suggestion-corners) var(--suggestion-corners);
-    }
-    .suggestion:hover,
-    .suggestion:focus-within {
-      outline-color: var(--sl-color-accent-high);
-      background-color: var(--sl-color-accent-low);
     }
     .suggestion-title {
       display: block;

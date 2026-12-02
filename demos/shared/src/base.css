@@ -196,13 +196,13 @@ input:focus-visible {
   border: none;
 }
 
-.mode-switch:hover:not(:disabled) {
-  color: var(--accent);
-}
-
 .mode-switch:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+.mode-switch:hover:not(:disabled) {
+  color: var(--accent);
 }
 
 .backup {
@@ -334,6 +334,11 @@ input:focus-visible {
     transform 0.05s;
 }
 
+.btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .btn:hover:not(:disabled) {
   background: var(--surface-2);
 }
@@ -350,11 +355,6 @@ input:focus-visible {
 
 .btn.primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 88%, #000);
-}
-
-.btn:disabled {
-  cursor: default;
-  opacity: 0.5;
 }
 
 /*

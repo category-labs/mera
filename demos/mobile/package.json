@@ -24,7 +24,7 @@
     "react-native-passkey": "3.6.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-svg": "15.16.0",
-    "viem": "2.58.1"
+    "viem": "2.58.6"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

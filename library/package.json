@@ -67,17 +67,17 @@
     "@scure/bip39": "2.4.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@types/node": "26.6.6",
-    "@wagmi/core": "3.6.9",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@wagmi/core": "3.6.10",
     "publint": "0.3.25",
-    "react-native-passkey": "3.6.2",
+    "react-native-passkey": "3.7.0",
     "typescript": "7.0.2",
-    "viem": "2.58.1"
+    "viem": "2.58.8"
   },
   "peerDependencies": {
     "@wagmi/core": "^3.0.0",
-    "react-native-passkey": "3.6.2",
+    "react-native-passkey": "3.7.0",
     "viem": "^2.28.0"
   },
   "peerDependenciesMeta": {

@@ -9,7 +9,7 @@ A passkey is a [WebAuthn](https://www.w3.org/TR/webauthn-3/) credential. WebAuth
 
 **Passkeys are bound to a relying party ID.** The `rpId` is a domain, and a credential created under one rpId cannot be used under another.
 
-**Passkeys sync.** Platform authenticators, the credential stores built into an operating system or a password manager, replicate credentials across a person's devices: iCloud Keychain across Apple devices, Google Password Manager across Android and Chrome, 1Password wherever it runs.
+**Passkeys sync.** Platform authenticators (operating system or password manager credential stores such as iCloud Keychain, Google Password Manager, and 1Password) sync credentials across devices.
 
 **Passkeys are discoverable credentials.** The authenticator stores the credential and its metadata so a site can ask for a sign-in without sending a credential ID first. mera requires discoverable credentials so a returning sign-in works even when local storage is empty.
 
@@ -17,17 +17,17 @@ A passkey is a [WebAuthn](https://www.w3.org/TR/webauthn-3/) credential. WebAuth
 
 **A passkey has a [user handle](https://www.w3.org/TR/webauthn-3/#user-handle), the id of the account it belongs to on that site.** WebAuthn calls it `user.id`.
 
-Creating a passkey with the same rpId and user handle as one the authenticator already holds overwrites it. The replacement gets a new key pair and a new PRF. mera generates a fresh random 32-byte handle for every passkey it creates, so each creation adds a passkey and leaves existing ones in place.
+Creating a passkey with an existing rpId and user handle overwrites the old one, replacing its key pair and PRF. mera generates a random 32-byte handle per creation so new passkeys do not overwrite existing ones.
 
 ## User verification
 
 Every mera ceremony requires user verification, the authenticator's local check that the person is present and is the owner. The gesture depends on the platform: a biometric, a device PIN, a password.
 
-The requirement is not configurable. PRF is built on the [`hmac-secret`](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html#sctn-hmac-secret-extension) primitive of [CTAP](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html), the protocol browsers use to talk to authenticators. An authenticator keeps two PRFs per credential, one for user-verified requests and one for the rest. WebAuthn exposes only the user-verified PRF and overrides a weaker `userVerification` setting when evaluating it.
+The requirement is not configurable. PRF is built on the [`hmac-secret`](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html#sctn-hmac-secret-extension) primitive of [CTAP](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html), the browser-to-authenticator protocol. An authenticator keeps two PRFs per credential, one for user-verified requests and one for the rest. WebAuthn exposes only the user-verified PRF and overrides a weaker `userVerification` setting when evaluating it.
 
 ## The PRF extension
 
-The [PRF extension](https://www.w3.org/TR/webauthn-3/#prf-extension) gives each credential a pseudorandom function: a function whose output looks random but is fully determined by its inputs. The caller passes a 32-byte salt with the ceremony and the authenticator returns 32 bytes.
+The [PRF extension](https://www.w3.org/TR/webauthn-3/#prf-extension) gives each credential a pseudorandom function whose output looks random but is fixed by its inputs. The caller passes a 32-byte salt and the authenticator returns 32 bytes.
 
 PRF output is determined by the credential, relying party ID, and salt. Those inputs produce the same 32 bytes on every synced device. Salts act as namespaces.
 
@@ -35,7 +35,7 @@ PRF output is determined by the credential, relying party ID, and salt. Those in
 
 ## Using the output
 
-The output works as key material in two ways. Used as an encryption key, it locks data to the passkey: decrypting takes another ceremony. Used as a [derivation seed](/concepts/entropy-keys-and-accounts/), it recreates the same keys and accounts on every ceremony, so none of them are stored.
+The 32-byte output can serve as an encryption key (decrypting requires another ceremony) or as a [derivation seed](/concepts/entropy-keys-and-accounts/) that reproduces the same account keys on each ceremony without storing them.
 
 ## Ceremonies and prompts
 

@@ -3,7 +3,7 @@ title: Send a transaction with viem
 description: Send an EVM transaction from a passkey account with viem.
 ---
 
-[toViemAccount](/reference/to-viem-account/) adapts a [signing session](/concepts/signing-sessions/) into the account shape [viem](https://viem.sh) accepts, so viem signs and broadcasts while the session owns the key.
+[toViemAccount](/reference/to-viem-account/) adapts a [signing session](/concepts/signing-sessions/) into a [viem](https://viem.sh) local account so viem can sign and broadcast transactions using the session key.
 
 ## Sign in
 
@@ -30,7 +30,7 @@ const privateKey = deriveEvmPrivateKey({ prfOutput, accountIndex: 0 });
 
 ## Create the viem account
 
-`toViemAccount` lives in the `@category-labs/mera/viem` entry point, which requires the optional `viem` peer dependency.
+`toViemAccount` is exported from `@category-labs/mera/viem` and requires `viem` as an optional peer dependency.
 
 ```ts
 declare const privateKey: Uint8Array;
@@ -72,7 +72,7 @@ const hash = await client.sendTransaction({
 session.end();
 ```
 
-`sendTransaction` fills the missing transaction fields from the RPC, signs through the session and broadcasts.
+`sendTransaction` fills missing transaction fields via RPC, signs through the session, and broadcasts.
 
 ## See also
 

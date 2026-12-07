@@ -1,6 +1,7 @@
 import { accountAddress } from "@category-labs/mera-demo-shared/account";
 import { useEvmContext } from "@category-labs/mera-demo-shared/hooks";
 import { DEMO_RPC_URL } from "@category-labs/mera-demo-shared/network";
+import type { ReactElement } from "react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -10,7 +11,7 @@ import { TradingScreen } from "./src/TradingScreen";
 import { palette } from "./src/theme";
 import type { AccountState } from "./src/wallet";
 
-export default function App() {
+function App(): ReactElement {
   const { evm, evmError } = useEvmContext(DEMO_RPC_URL);
   // Launch reads only the ungated metadata, so it shows no biometric prompt;
   // the first trade reads the stored PRF output behind one.
@@ -69,3 +70,5 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
 });
+
+export default App;

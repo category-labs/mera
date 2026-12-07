@@ -9,8 +9,6 @@ const sidePanelEntry = fileURLToPath(
 export default defineConfig({
   base: "./",
   build: {
-    outDir: "dist",
-    emptyOutDir: true,
     rollupOptions: { input: sidePanelEntry },
   },
   plugins: [react()],

@@ -36,22 +36,28 @@ const DEFAULT_INPUTS: ModelInputs = {
 
 function evmAddressFromPrfOutput(prfOutput: Uint8Array): string {
   const privateKey = deriveEvmPrivateKey({ prfOutput, accountIndex: 0 });
-  const session = createSecp256k1SigningSession({ privateKey });
   try {
-    return getEvmAddress(session.publicKey);
+    const session = createSecp256k1SigningSession({ privateKey });
+    try {
+      return getEvmAddress(session.publicKey);
+    } finally {
+      session.end();
+    }
   } finally {
-    session.end();
     privateKey.fill(0);
   }
 }
 
 function solanaAddressFromPrfOutput(prfOutput: Uint8Array): string {
   const privateKey = deriveSolanaPrivateKey({ prfOutput, accountIndex: 0 });
-  const session = createEd25519SigningSession({ privateKey });
   try {
-    return getSolanaAddress(session.publicKey);
+    const session = createEd25519SigningSession({ privateKey });
+    try {
+      return getSolanaAddress(session.publicKey);
+    } finally {
+      session.end();
+    }
   } finally {
-    session.end();
     privateKey.fill(0);
   }
 }

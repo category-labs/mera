@@ -51,9 +51,7 @@ updates:
         patterns:
           - "@astrojs/*"
           - "@ec-ts/*"
-          - "@expressive-code/*"
           - "astro"
-          - "expressive-code"
           - "expressive-code-*"
         update-types:
           - "minor"

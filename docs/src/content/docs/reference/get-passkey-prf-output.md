@@ -95,7 +95,7 @@ The assertion requires user verification, and the requirement is not configurabl
 
 The WebAuthn challenge is generated internally.
 
-As of 2026-10, Chrome 148 and later run `immediate` requests, and so does the React Native client. Browsers without immediate mode ignore the option and show their usual prompt. Without a user gesture, or in Incognito, Chrome rejects an immediate request with the same error even when a passkey exists.
+As of 2026-10, Chrome 148 and later run `immediate` requests, and so does the React Native client. Browsers without immediate mode ignore the option and show their usual prompt. Without a user gesture, or in Incognito, Chrome rejects an immediate request with [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled) even when a passkey exists.
 
 ## See also
 

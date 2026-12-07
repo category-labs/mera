@@ -7,11 +7,9 @@
   xmlns="http://www.w3.org/2000/svg"
 >
   <title>
-    The signing session lifecycle. A private key, derived, decrypted, or
-    imported, is consumed when the session is created. The live session holds
-    the only copy of the key and signs on request. Calling end() zeroes the
-    session's key copy; the ended state is permanent, and a new signature needs
-    a new session.
+    The signing session lifecycle. Creating a session copies a private key into
+    the live session, which signs on request. Calling end() zeroes the session's
+    copy; the ended state is permanent, and a new signature needs a new session.
   </title>
   <defs>
     <marker

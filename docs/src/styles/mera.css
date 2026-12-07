@@ -92,12 +92,6 @@ h4,
   background: color-mix(in srgb, var(--sl-color-accent) 88%, #000);
 }
 
-.sl-link-button.secondary {
-  color: var(--sl-color-white);
-  border-color: var(--sl-color-hairline);
-  border-radius: 10px;
-}
-
 .sl-link-button.minimal {
   font-weight: 500;
   color: var(--sl-color-text-accent);

@@ -5,11 +5,13 @@ description: What a passkey is, what the PRF extension adds, and why its output 
 
 import PrfFunction from "../../../assets/diagrams/prf-function.svg";
 
-A passkey is a WebAuthn credential. [WebAuthn](https://www.w3.org/TR/webauthn-3/) is the browser standard for signing in with key pairs instead of passwords. A credential is one such key pair, created at a website's request by an authenticator: a phone, a password manager, or a hardware key. The private key never leaves the authenticator.
+A passkey is a [WebAuthn](https://www.w3.org/TR/webauthn-3/) credential. WebAuthn is the browser standard for signing in with key pairs instead of passwords. A credential is one such key pair, created at a website's request by an authenticator: a phone, a password manager, or a hardware key. The private key never leaves the authenticator.
 
 **Passkeys are bound to a relying party ID.** The `rpId` is a domain, and a credential created under one rpId cannot be used under another.
 
 **Passkeys sync.** Platform authenticators, the credential stores built into an operating system or a password manager, replicate credentials across a person's devices: iCloud Keychain across Apple devices, Google Password Manager across Android and Chrome, 1Password wherever it runs.
+
+**Passkeys are discoverable credentials.** The authenticator stores the credential and its metadata so a site can ask for a sign-in without sending a credential ID first. mera requires discoverable credentials so a returning sign-in works even when local storage is empty.
 
 ## User handles
 

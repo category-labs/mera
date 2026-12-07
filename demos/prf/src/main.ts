@@ -72,9 +72,9 @@ function readInputs(): ModelInputs {
 }
 
 function setInputs(values: ModelInputs): void {
-  for (const field of Object.keys(inputs) as Array<keyof ModelInputs>) {
-    inputs[field].value = values[field];
-  }
+  inputs.rpId.value = values.rpId;
+  inputs.salt.value = values.salt;
+  inputs.passkey.value = values.passkey;
 }
 
 function animateChange(element: HTMLElement): void {
@@ -136,15 +136,23 @@ function drawFingerprint(fingerprint: Uint8Array): void {
   }
 }
 
+const chipControls: Array<{
+  field: keyof ModelInputs;
+  chip: HTMLButtonElement;
+}> = [];
+for (const group of document.querySelectorAll<HTMLElement>(".chips")) {
+  const field = group.dataset.field as keyof ModelInputs | undefined;
+  if (!field) {
+    continue;
+  }
+  for (const chip of group.querySelectorAll<HTMLButtonElement>(".chip")) {
+    chipControls.push({ field, chip });
+  }
+}
+
 function syncChips(values: ModelInputs): void {
-  for (const group of document.querySelectorAll<HTMLElement>(".chips")) {
-    const field = group.dataset.field as keyof ModelInputs | undefined;
-    if (!field) {
-      continue;
-    }
-    for (const chip of group.querySelectorAll<HTMLButtonElement>(".chip")) {
-      chip.dataset.active = String(chip.dataset.value === values[field]);
-    }
+  for (const { field, chip } of chipControls) {
+    chip.dataset.active = String(chip.dataset.value === values[field]);
   }
 }
 
@@ -203,17 +211,11 @@ for (const input of Object.values(inputs)) {
   input.addEventListener("input", scheduleUpdate);
 }
 
-for (const group of document.querySelectorAll<HTMLElement>(".chips")) {
-  const field = group.dataset.field as keyof ModelInputs | undefined;
-  if (!field) {
-    continue;
-  }
-  for (const chip of group.querySelectorAll<HTMLButtonElement>(".chip")) {
-    chip.addEventListener("click", () => {
-      inputs[field].value = chip.dataset.value ?? "";
-      scheduleUpdate();
-    });
-  }
+for (const { field, chip } of chipControls) {
+  chip.addEventListener("click", () => {
+    inputs[field].value = chip.dataset.value ?? "";
+    scheduleUpdate();
+  });
 }
 
 compactLayout.addEventListener("change", () => {

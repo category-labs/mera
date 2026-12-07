@@ -1,15 +1,16 @@
 import {
   createEd25519SigningSession,
   createSecp256k1SigningSession,
+  deriveEvmPrivateKey,
+  deriveSolanaPrivateKey,
   getEvmAddress,
   getSolanaAddress,
 } from "@category-labs/mera";
 import { hmac } from "@noble/hashes/hmac.js";
-import { sha256, sha512 } from "@noble/hashes/sha2.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, concatBytes, utf8ToBytes } from "@noble/hashes/utils.js";
-import { HDKey } from "@scure/bip32";
-import { entropyToMnemonic, mnemonicToSeedSync } from "@scure/bip39";
+import { entropyToMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 
 type ModelInputs = {
@@ -33,16 +34,26 @@ const DEFAULT_INPUTS: ModelInputs = {
   passkey: "blue-yubikey",
 };
 
-// SLIP-0010 path m/44'/501'/0'/0'; every step is hardened.
-function deriveSolanaPrivateKey(seed: Uint8Array): Uint8Array {
-  let node = hmac(sha512, utf8ToBytes("ed25519 seed"), seed);
-  for (const index of [44, 501, 0, 0]) {
-    const data = new Uint8Array(37);
-    data.set(node.subarray(0, 32), 1);
-    new DataView(data.buffer).setUint32(33, index + 0x80_00_00_00, false);
-    node = hmac(sha512, node.subarray(32), data);
+function evmAddressFromPrfOutput(prfOutput: Uint8Array): string {
+  const privateKey = deriveEvmPrivateKey({ prfOutput, accountIndex: 0 });
+  const session = createSecp256k1SigningSession({ privateKey });
+  try {
+    return getEvmAddress(session.publicKey);
+  } finally {
+    session.end();
+    privateKey.fill(0);
   }
-  return node.slice(0, 32);
+}
+
+function solanaAddressFromPrfOutput(prfOutput: Uint8Array): string {
+  const privateKey = deriveSolanaPrivateKey({ prfOutput, accountIndex: 0 });
+  const session = createEd25519SigningSession({ privateKey });
+  try {
+    return getSolanaAddress(session.publicKey);
+  } finally {
+    session.end();
+    privateKey.fill(0);
+  }
 }
 
 function deriveModel(inputs: ModelInputs): ModelResult {
@@ -52,38 +63,16 @@ function deriveModel(inputs: ModelInputs): ModelResult {
     utf8ToBytes(inputs.passkey)
   );
   const credentialSecret = sha256(credentialMaterial);
-
   const entropy = hmac(sha256, credentialSecret, utf8ToBytes(inputs.salt));
-
-  const mnemonic = entropyToMnemonic(entropy, wordlist);
-  const seed = mnemonicToSeedSync(mnemonic);
-  const evmNode = HDKey.fromMasterSeed(seed).derive("m/44'/60'/0'/0/0");
-  if (evmNode.privateKey === null) {
-    throw new Error("EVM derivation produced no private key");
-  }
-
-  const evmSession = createSecp256k1SigningSession({
-    privateKey: evmNode.privateKey,
-  });
-  const evmAddress = getEvmAddress(evmSession.publicKey);
-  evmSession.end();
-
-  const solanaPrivateKey = deriveSolanaPrivateKey(seed);
-  const solanaSession = createEd25519SigningSession({
-    privateKey: solanaPrivateKey,
-  });
-  const solanaAddress = getSolanaAddress(solanaSession.publicKey);
-  solanaSession.end();
-
   const fingerprint = keccak_256(entropy);
 
   return {
     entropyHex: bytesToHex(entropy),
-    mnemonic,
+    mnemonic: entropyToMnemonic(entropy, wordlist),
     fingerprint,
     fingerprintHex: bytesToHex(fingerprint),
-    evmAddress,
-    solanaAddress,
+    evmAddress: evmAddressFromPrfOutput(entropy),
+    solanaAddress: solanaAddressFromPrfOutput(entropy),
   };
 }
 

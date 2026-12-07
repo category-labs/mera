@@ -33,7 +33,6 @@ updates:
           - "@playwright/test"
           - "@vitejs/*"
           - "vite"
-          - "vitest"
         update-types:
           - "minor"
           - "patch"
@@ -56,8 +55,6 @@ updates:
           - "astro"
           - "expressive-code"
           - "expressive-code-*"
-          - "sharp"
-          - "unist-util-visit"
         update-types:
           - "minor"
           - "patch"

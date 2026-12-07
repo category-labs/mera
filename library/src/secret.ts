@@ -392,7 +392,7 @@ function parseSecretVault(value: unknown): PasskeySecretVault {
 /** Inputs for decrypting a secret vault with a passkey. */
 type DecryptSecretVaultWithPasskeyOptions = Omit<
   getPasskeyPrfOutput.Options,
-  "credential" | "prfSalt"
+  "credential" | "immediate" | "prfSalt"
 > & {
   /** Secret vault to decrypt. */
   vault: PasskeySecretVault;

@@ -248,6 +248,23 @@ test("decryptSecretVaultWithPasskey rejects a malformed vault without prompting"
   expect(calls.get).toHaveLength(0);
 });
 
+test("decryptSecretVaultWithPasskey refuses immediate at compile time and runtime", async () => {
+  const vault = await createTestVault();
+  const { client, calls } = stubClient();
+
+  await expect(
+    decryptSecretVaultWithPasskey({
+      rpId: rp.id,
+      vault,
+      // @ts-expect-error Vault decryption pins the vault's credential, so immediate is invalid.
+      immediate: true,
+      webAuthnClient: client,
+    })
+  ).rejects.toMatchObject({ code: "INPUT_INVALID" });
+
+  expect(calls.get).toHaveLength(0);
+});
+
 const cryptoWithoutHkdf = {
   getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto),
   subtle: {

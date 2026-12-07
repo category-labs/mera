@@ -1,0 +1,28 @@
+name: Setup Node.js and npm
+description: Installs the repository Node.js version from .nvmrc and enables the pinned npm version via corepack.
+
+inputs:
+  package-manager-cache:
+    description: Forwarded to actions/setup-node's package-manager-cache input.
+    required: false
+    default: "true"
+  registry-url:
+    description: Optional npm registry URL forwarded to actions/setup-node.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: ${{ inputs.package-manager-cache }}
+        registry-url: ${{ inputs.registry-url }}
+
+    - name: Use repository npm version
+      shell: bash
+      run: |
+        npm install --global corepack@0.36.0
+        corepack enable npm

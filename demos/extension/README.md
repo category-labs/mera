@@ -1,6 +1,6 @@
 # mera Chrome side-panel demo
 
-Chrome 122+ extension uses mera passkey accounts in a paper-trading app.
+A Chrome 122+ side-panel paper-trading extension using mera passkey accounts.
 
 ## Build and install
 
@@ -27,7 +27,7 @@ host when the manifest grants that host:
 }
 ```
 
-Pass `mera.category.xyz`, without `https://` or a path, as `rp.id` when creating a passkey and as `rpId` when opening one. The passkey prompt opens on that site so password managers that rely on intercepting WebAuthn requests (such as 1Password) can answer.
+Pass `mera.category.xyz` (without `https://` or a path) as `rp.id` on creation and `rpId` on sign-in. Passkey prompts open on that site so password managers that intercept WebAuthn requests (such as 1Password) can respond.
 
 ## Test
 
@@ -38,6 +38,6 @@ npm test -w demos/extension
 ```
 
 The suite builds the extension and tests its manifest, trades, passkey flows,
-locking, and recovery timeout. Before review, also check
-a real PRF-capable passkey, narrow widths, both panel sides, keyboard use, and
+locking, and recovery timeout. Before merging, also test manually with a real
+PRF-capable passkey, narrow widths, both panel sides, keyboard navigation, and
 screen-reader labels.

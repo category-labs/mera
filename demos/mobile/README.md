@@ -1,20 +1,17 @@
 # mera React Native trading demo
 
-An Expo app with the same paper-trading market as the web demo and the Chrome
-extension: a fictional stock on a private demo network, traded from a
-passkey-derived account.
+An Expo paper-trading app sharing the same fictional stock and private demo
+network as the web and Chrome extension demos, using a passkey account.
 
 The app can:
 
-- show the live NAD market with no account;
-- create a passkey here or sign in with one from the web demo, deriving the
-  same address;
-- fund the account with play money from the demo network's faucet;
-- buy and sell shares, signing silently with the session key;
-- track the position's profit and loss;
-- store the account on the device and unlock it with a biometric check
-  instead of a passkey prompt;
-- reveal the recovery phrase after another passkey request.
+- show the live NAD market without an account;
+- create a passkey or sign in with one from the web demo to derive the same address;
+- fund the account with play money from the demo faucet;
+- buy and sell shares silently using the signing session;
+- track position profit and loss;
+- store the account on the device and unlock it with biometrics instead of a passkey prompt;
+- reveal the recovery phrase after a fresh passkey check.
 
 ## Requirements
 
@@ -99,22 +96,19 @@ npm run build
 
 ## Account storage and locking
 
-After creating or signing in with a passkey, the demo saves the PRF output in
-the device's secure storage, gated by a biometric or device credential, and
-the account's address beside it, ungated. [src/storage.ts](src/storage.ts)
-contains the storage code.
+After passkey creation or sign-in, the app saves the PRF output in
+biometric-gated secure storage and the account address in ungated storage
+([src/storage.ts](src/storage.ts)).
 
-A launch reads only the ungated address, so the market and the balances render
-with no prompt. The first trade asks for the biometric or device credential,
-reads the stored PRF output, and derives the signing key; no passkey prompt
-appears.
+On launch, the app reads only the address so balances render without a prompt.
+The first trade unlocks the stored PRF output with biometrics and derives the
+signing key without another passkey prompt.
 
-**Lock** ends the signing session but keeps the stored account. **Sign out**
-ends the session and removes the stored account. It does not delete the
-passkey from the passkey provider. The remembered credential ID stays so
-creating a new account passes it in `excludeCredentials`, and the position's
-cost basis stays for the next sign-in. **Export account** asks for the passkey
-again and shows the recovery phrase.
+- **Lock** ends the signing session and keeps the stored account.
+- **Sign out** ends the session and clears the stored account without deleting
+  the passkey from the provider. The credential ID stays remembered for
+  `excludeCredentials`, and the position cost basis stays for the next sign-in.
+- **Export account** prompts for the passkey again and displays the recovery phrase.
 
-SecureStore data may remain after an iOS app is removed and installed again.
-Android removes it when the app is removed.
+SecureStore data can persist across app reinstalls on iOS; Android clears it on
+uninstall.

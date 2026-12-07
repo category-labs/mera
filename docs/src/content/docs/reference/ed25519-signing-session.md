@@ -38,7 +38,7 @@ const message = new TextEncoder().encode("hello mera");
 {
   using session = createEd25519SigningSession({ privateKey });
   session.signMessage(message);
-} // ended here
+}
 ```
 
 ## Errors

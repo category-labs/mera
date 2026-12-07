@@ -3,7 +3,7 @@ title: deriveSolanaPrivateKey
 description: Derives the private key of a Solana account from a PRF output.
 ---
 
-Derives the Ed25519 private key of a Solana account from a [PRF output](/concepts/passkeys-and-prf/). The PRF output is the entropy of a [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) phrase, and the key sits at the path `m/44'/501'/{accountIndex}'/0'` of the phrase's [SLIP-0010](https://github.com/satoshilabs/slips/blob/master/slip-0010.md) key tree.
+Derives the Ed25519 private key of a Solana account from a [PRF output](/concepts/passkeys-and-prf/). Treats the PRF output as [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) entropy and derives the key at `m/44'/501'/{accountIndex}'/0'` in the [SLIP-0010](https://github.com/satoshilabs/slips/blob/master/slip-0010.md) tree.
 
 ## Import
 

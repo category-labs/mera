@@ -3,7 +3,7 @@ title: Errors
 description: Every error the library throws and its stable code.
 ---
 
-The library uses `MeraError` for its documented failure modes. It carries a stable, machine-readable `code` alongside the usual `message` and optional `cause`. The codes are the contract; the message text is free to change between versions.
+Documented library failures throw `MeraError`, with a stable `code`, a `message`, and an optional `cause`. The `code` values are stable across versions; the `message` text is not.
 
 ## MeraError
 
@@ -20,11 +20,11 @@ declare class MeraError extends Error {
 }
 ```
 
-`name` is always `"MeraError"`. When a lower-level failure triggered the error (a [WebAuthn](https://www.w3.org/TR/webauthn-3/) rejection, a Web Crypto failure), it is attached as `cause`.
+`name` is always `"MeraError"`. Underlying rejections (such as [WebAuthn](https://www.w3.org/TR/webauthn-3/) or Web Crypto errors) are attached as `cause`.
 
-`credential` is present only when [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) or [createSecretVaultWithNewPasskey](/reference/create-secret-vault-with-new-passkey/) fails after its creation ceremony completed. It holds the metadata of the passkey that ceremony left on the authenticator.
+`credential` is set only when [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) or [createSecretVaultWithNewPasskey](/reference/create-secret-vault-with-new-passkey/) fails after creating a passkey; it holds that passkey's metadata.
 
-`instanceof MeraError` narrows a caught value so `code` can be branched on:
+`instanceof MeraError` narrows a caught error to read `code`:
 
 ```ts
 import {
@@ -52,7 +52,7 @@ WebAuthn failed, returned an unexpected credential, or the credential API is una
 
 ### PASSKEY_CANCELLED
 
-The person dismissed the passkey prompt, it timed out, or no passkey answered. Dismissal is the everyday case. Browsers report all three with the same `NotAllowedError`, so they cannot be told apart.
+The prompt was dismissed, timed out, or matched no passkey. Browsers report all three as `NotAllowedError`, so they cannot be distinguished.
 
 ### PASSKEY_EXISTS
 
@@ -76,8 +76,8 @@ A signing call was made after the session's `end()`.
 
 ### INPUT_INVALID
 
-A caller-supplied value at a public boundary did not satisfy a length, range, encoding, or curve constraint (a private key that is not a valid scalar, a public key that is not a valid point). Each function's Errors section lists its specific conditions.
+An input failed a length, range, encoding, or curve check (such as an invalid secp256k1 scalar or point). Each function's Errors section lists its rules.
 
 ### VAULT_FORMAT_INVALID
 
-Untrusted vault data (JSON text or an object) was malformed, missing required fields, used a non-canonical encoding, or declared an unsupported version.
+Vault data (JSON text or an object) was malformed, missing required fields, used a non-canonical encoding, or had an unsupported version.

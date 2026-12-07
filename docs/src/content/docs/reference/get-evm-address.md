@@ -24,7 +24,6 @@ const session = createSecp256k1SigningSession({
 });
 
 const address = getEvmAddress(session.publicKey);
-// EIP-55 checksummed, like "0x8ba1f109551bD432803012645Ac136ddd64DBA72"
 ```
 
 ## Parameters

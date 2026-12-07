@@ -57,7 +57,7 @@ WebAuthn timeout in milliseconds.
 - Type: `boolean`
 - Optional; defaults to `false`
 
-Asks only for passkeys already on this device, and rejects at once, with no prompt, when there is none. A passkey on a phone or a security key does not count. Cannot be combined with `credential`.
+Requests only passkeys stored on this device (not a phone or security key), rejecting without a prompt if none exist. Cannot be combined with `credential`.
 
 ### options.webAuthnClient
 
@@ -89,9 +89,9 @@ When `credential` is omitted, the result may identify any discoverable credentia
 
 ## Notes
 
-When `prfSalt` is omitted, the default salt is used: `sha256("mera.prf.salt.v1")`. The salt will not change across library versions, and another implementation can reproduce the output from the same constant.
+The default `prfSalt` is `sha256("mera.prf.salt.v1")`, which is fixed across versions so other implementations can reproduce the same PRF output.
 
-The assertion requires user verification, and the requirement is not configurable ([Passkeys and the PRF extension](/concepts/passkeys-and-prf/#user-verification) explains the mechanism).
+The assertion always requires [user verification](/concepts/passkeys-and-prf/#user-verification) (not configurable).
 
 The WebAuthn challenge is generated internally.
 

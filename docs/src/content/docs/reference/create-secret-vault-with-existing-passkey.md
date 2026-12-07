@@ -68,7 +68,7 @@ WebAuthn timeout in milliseconds.
 - Type: `boolean`
 - Optional; defaults to `false`
 
-Asks only for passkeys already on this device, and rejects at once, with no prompt, when there is none. Cannot be combined with `credential`. [getPasskeyPrfOutput](/reference/get-passkey-prf-output/#notes) lists where immediate requests run.
+Requests only passkeys stored on this device, rejecting without a prompt if none exist. Cannot be combined with `credential`. [getPasskeyPrfOutput](/reference/get-passkey-prf-output/#notes) lists which runtimes support immediate requests.
 
 ### options.webAuthnClient
 

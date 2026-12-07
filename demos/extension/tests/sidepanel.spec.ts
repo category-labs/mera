@@ -1,6 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  addVirtualAuthenticator,
+  demoRpcResult,
+  MOCK_FUNDED_CASH,
+  routeDemoRpc,
+  virtualAuthenticatorOptions,
+} from "@category-labs/mera-demo-shared/test-helpers";
 import type { BrowserContext, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
 import { extensionIdFromKey } from "./extension-id";
@@ -9,27 +16,8 @@ const extensionDir = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../dist"
 );
-const rpcUrl = "https://evm-network-production.up.railway.app/";
 const accountKey = "mera.demo.account";
 const credentialKey = "mera.demo.credential";
-const fundedBalance = "0x21e19e0c9bab2400000";
-const marketAddress = "0x1111111111111111111111111111111111111111";
-const transactionHash = `0x${"12".repeat(32)}`;
-const blockHash = `0x${"34".repeat(32)}`;
-const zeroHash = `0x${"00".repeat(32)}`;
-const logsBloom = `0x${"00".repeat(256)}`;
-const transferTopic =
-  "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-
-const authenticator = (hasPrf: boolean) => ({
-  protocol: "ctap2" as const,
-  transport: "internal" as const,
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  automaticPresenceSimulation: true,
-  hasPrf,
-});
 
 // The unpacked extension in a fresh profile, against a mocked demo network.
 const test = base.extend<{ context: BrowserContext; extensionId: string }>({
@@ -43,17 +31,15 @@ const test = base.extend<{ context: BrowserContext; extensionId: string }>({
       ],
     });
     let funded = false;
-    await context.route(rpcUrl, async (route) => {
-      const { id, method } = route.request().postDataJSON() as {
-        id: unknown;
-        method: string;
-      };
+    await routeDemoRpc(context, (method) => {
       if (method === "demo_fundAccount") {
         funded = true;
       }
-      await route.fulfill({
-        json: { jsonrpc: "2.0", id, result: rpcResult(method, funded) },
-      });
+      return {
+        result: demoRpcResult(method, {
+          cash: funded ? MOCK_FUNDED_CASH : 0n,
+        }),
+      };
     });
     await use(context);
     await context.close();
@@ -64,85 +50,6 @@ const test = base.extend<{ context: BrowserContext; extensionId: string }>({
     await use(new URL(worker.url()).host);
   },
 });
-
-function rpcResult(method: string, funded: boolean): unknown {
-  switch (method) {
-    case "eth_chainId":
-      return "0x7a69";
-    case "demo_market":
-      return { address: marketAddress };
-    case "demo_fundAccount":
-      return fundedBalance;
-    case "eth_getBalance":
-      return funded ? fundedBalance : "0x0";
-    case "eth_call":
-      return `0x${"0".repeat(64)}`;
-    case "eth_getTransactionCount":
-      return "0x0";
-    case "eth_estimateGas":
-      return "0x186a0";
-    case "eth_maxPriorityFeePerGas":
-    case "eth_gasPrice":
-      return "0x3b9aca00";
-    case "eth_getBlockByNumber":
-      return {
-        baseFeePerGas: "0x3b9aca00",
-        difficulty: "0x0",
-        extraData: "0x",
-        gasLimit: "0x1c9c380",
-        gasUsed: "0x0",
-        hash: blockHash,
-        logsBloom,
-        miner: "0x0000000000000000000000000000000000000000",
-        mixHash: zeroHash,
-        nonce: "0x0000000000000000",
-        number: "0x1",
-        parentHash: zeroHash,
-        receiptsRoot: zeroHash,
-        sha3Uncles: zeroHash,
-        size: "0x0",
-        stateRoot: zeroHash,
-        timestamp: "0x1",
-        totalDifficulty: "0x0",
-        transactions: [],
-        transactionsRoot: zeroHash,
-        uncles: [],
-      };
-    case "eth_sendRawTransaction":
-      return transactionHash;
-    case "eth_getTransactionReceipt":
-      return {
-        blockHash,
-        blockNumber: "0x1",
-        contractAddress: null,
-        cumulativeGasUsed: "0x186a0",
-        effectiveGasPrice: "0x3b9aca00",
-        from: "0x2222222222222222222222222222222222222222",
-        gasUsed: "0x186a0",
-        logs: [
-          {
-            address: marketAddress,
-            blockHash,
-            blockNumber: "0x1",
-            data: `0x${(10n ** 18n).toString(16).padStart(64, "0")}`,
-            logIndex: "0x0",
-            removed: false,
-            topics: [transferTopic, zeroHash, zeroHash],
-            transactionHash,
-            transactionIndex: "0x0",
-          },
-        ],
-        logsBloom,
-        status: "0x1",
-        to: marketAddress,
-        transactionHash,
-        transactionIndex: "0x0",
-        type: "0x2",
-      };
-    default:
-      return null;
-  }
-}
 
 async function setVisibility(
   page: Page,
@@ -218,12 +125,7 @@ test("runs the side-panel account lifecycle", async ({
     page.getByText("Runs on a demo network. Everything traded is fictional.")
   ).toBeVisible();
 
-  const client = await context.newCDPSession(page);
-  await client.send("WebAuthn.enable");
-  const { authenticatorId } = await client.send(
-    "WebAuthn.addVirtualAuthenticator",
-    { options: authenticator(true) }
-  );
+  const { client, authenticatorId } = await addVirtualAuthenticator(page);
   await page.getByRole("button", { name: "Create a new wallet" }).click();
   await expect(page.getByRole("button", { name: /^0x/u })).toBeVisible();
   // The panel adopts the account only after funding it and reading the
@@ -402,7 +304,7 @@ test("runs the side-panel account lifecycle", async ({
     authenticatorId,
   });
   await client.send("WebAuthn.addVirtualAuthenticator", {
-    options: authenticator(false),
+    options: virtualAuthenticatorOptions(false),
   });
   await page.getByRole("button", { name: "Create a new wallet" }).click();
   await expect(
@@ -480,11 +382,7 @@ test("opens a passkey tab from the side panel", async ({
   const popupPromise = context.waitForEvent("page");
   await page.getByRole("button", { name: "Create a new wallet" }).click();
   const popup = await popupPromise;
-  const client = await context.newCDPSession(popup);
-  await client.send("WebAuthn.enable");
-  await client.send("WebAuthn.addVirtualAuthenticator", {
-    options: authenticator(true),
-  });
+  await addVirtualAuthenticator(popup);
   await popup.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("button", { name: /^0x/u })).toBeVisible();
 
@@ -511,11 +409,7 @@ test("opens a passkey tab from the side panel", async ({
   expect(secondUrl.searchParams.get("action")).toBe("create");
   expect(secondUrl.searchParams.get("credentialId")).toBe(remembered);
 
-  const secondClient = await context.newCDPSession(secondPopup);
-  await secondClient.send("WebAuthn.enable");
-  await secondClient.send("WebAuthn.addVirtualAuthenticator", {
-    options: authenticator(true),
-  });
+  await addVirtualAuthenticator(secondPopup);
   await secondPopup.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("button", { name: /^0x/u })).toBeVisible();
   const replacement = await readRememberedId();

@@ -21,6 +21,7 @@
     "./position": "./src/position.ts",
     "./RecoveryPhrase": "./src/RecoveryPhrase.tsx",
     "./StockOverview": "./src/StockOverview.tsx",
+    "./test-helpers": "./tests/helpers.ts",
     "./TradeForm": "./src/TradeForm.tsx",
     "./ui": "./src/ui.ts"
   },

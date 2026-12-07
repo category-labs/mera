@@ -1,108 +1,14 @@
-import type { CDPSession, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { maxDraft, priceAt, UNIT } from "../src/market";
-import { DEMO_RPC_URL } from "../src/network";
+import {
+  addVirtualAuthenticator,
+  demoRpcResult,
+  MOCK_ACCOUNT_ADDRESS,
+  MOCK_FUNDED_CASH,
+  routeDemoRpc,
+} from "./helpers";
 
-const address = "0x2222222222222222222222222222222222222222";
-const marketAddress = "0x1111111111111111111111111111111111111111";
-const transactionHash = `0x${"12".repeat(32)}`;
-const blockHash = `0x${"34".repeat(32)}`;
-const zeroHash = `0x${"00".repeat(32)}`;
-const logsBloom = `0x${"00".repeat(256)}`;
-const transferTopic =
-  "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const basisKey = "mera.demo.costBasis.";
-const receipt = {
-  blockHash,
-  blockNumber: "0x1",
-  contractAddress: null,
-  cumulativeGasUsed: "0x186a0",
-  effectiveGasPrice: "0x3b9aca00",
-  from: address,
-  gasUsed: "0x186a0",
-  logs: [
-    {
-      address: marketAddress,
-      blockHash,
-      blockNumber: "0x1",
-      data: `0x${UNIT.toString(16).padStart(64, "0")}`,
-      logIndex: "0x0",
-      removed: false,
-      topics: [transferTopic, zeroHash, zeroHash],
-      transactionHash,
-      transactionIndex: "0x0",
-    },
-  ],
-  logsBloom,
-  status: "0x1",
-  to: marketAddress,
-  transactionHash,
-  transactionIndex: "0x0",
-  type: "0x2",
-};
-
-type RpcReply = { result: unknown } | { error: string };
-
-async function routeRpc(
-  page: Page,
-  reply: (method: string) => RpcReply
-): Promise<void> {
-  await page.route(`${DEMO_RPC_URL}/`, async (route) => {
-    const { id, method } = route.request().postDataJSON() as {
-      id: number;
-      method: string;
-    };
-    const answer = reply(method);
-    await route.fulfill({
-      json:
-        "error" in answer
-          ? {
-              jsonrpc: "2.0",
-              id,
-              error: { code: -32_000, message: answer.error },
-            }
-          : { jsonrpc: "2.0", id, result: answer.result },
-    });
-  });
-}
-
-// The reads behind a portfolio: chain, market, the share balance, and 10,000
-// DEMOCASH for the cash balance or any other method.
-function readResult(method: string, shares: bigint): unknown {
-  switch (method) {
-    case "eth_chainId":
-      return "0x7a69";
-    case "demo_market":
-      return { address: marketAddress };
-    case "eth_call":
-      return `0x${shares.toString(16).padStart(64, "0")}`;
-    default:
-      return `0x${(10_000n * UNIT).toString(16)}`;
-  }
-}
-
-// A platform authenticator that answers every ceremony without a prompt.
-async function addAuthenticator(
-  page: Page
-): Promise<{ client: CDPSession; authenticatorId: string }> {
-  const client = await page.context().newCDPSession(page);
-  await client.send("WebAuthn.enable");
-  const { authenticatorId } = await client.send(
-    "WebAuthn.addVirtualAuthenticator",
-    {
-      options: {
-        protocol: "ctap2",
-        transport: "internal",
-        hasResidentKey: true,
-        hasUserVerification: true,
-        isUserVerified: true,
-        automaticPresenceSimulation: true,
-        hasPrf: true,
-      },
-    }
-  );
-  return { client, authenticatorId };
-}
 
 test("Sell Max remains enabled after the quote falls; typing restores amount validation", async ({
   page,
@@ -125,8 +31,10 @@ test("Sell Max remains enabled after the quote falls; typing restores amount val
         credential: { credentialId: "AQID" },
       })
     );
-  }, address);
-  await routeRpc(page, (method) => ({ result: readResult(method, shares) }));
+  }, MOCK_ACCOUNT_ADDRESS);
+  await routeDemoRpc(page, (method) => ({
+    result: demoRpcResult(method, { shares }),
+  }));
   await page.goto("/");
   await page.getByRole("tab", { name: "Sell" }).click();
   const max = page.getByRole("button", { name: "Max", exact: true });
@@ -136,7 +44,7 @@ test("Sell Max remains enabled after the quote falls; typing restores amount val
   const originalAmount = maxDraft({
     side: "sell",
     price,
-    portfolio: { cash: 10_000n * UNIT, shares },
+    portfolio: { cash: MOCK_FUNDED_CASH, shares },
   }).text;
   await expect(amount).toHaveValue(originalAmount);
   const sell = page.getByRole("button", { name: "Sell", exact: true });
@@ -160,8 +68,8 @@ test("a failed clipboard write shows on the copy button", async ({ page }) => {
     );
     navigator.clipboard.writeText = () =>
       Promise.reject(new DOMException("Denied", "NotAllowedError"));
-  }, address);
-  await routeRpc(page, (method) => ({ result: readResult(method, 0n) }));
+  }, MOCK_ACCOUNT_ADDRESS);
+  await routeDemoRpc(page, (method) => ({ result: demoRpcResult(method) }));
   await page.goto("/");
   await page.getByRole("button", { name: /^0x/u }).click();
   await expect(page.getByRole("button", { name: "Copy failed" })).toBeVisible();
@@ -173,32 +81,20 @@ test("a failed refresh after buying preserves the saved basis until balances rec
   let traded = false;
   let failReads = false;
   await page.clock.install();
-  await routeRpc(page, (method) => {
+  await routeDemoRpc(page, (method) => {
     if (failReads && (method === "eth_getBalance" || method === "eth_call")) {
       return { error: "Balance read failed" };
     }
-    switch (method) {
-      case "eth_getTransactionCount":
-        return { result: "0x0" };
-      case "eth_estimateGas":
-        return { result: "0x186a0" };
-      case "eth_maxPriorityFeePerGas":
-      case "eth_gasPrice":
-        return { result: "0x3b9aca00" };
-      case "eth_getBlockByNumber":
-        return { result: { baseFeePerGas: "0x3b9aca00", number: "0x1" } };
-      case "eth_sendRawTransaction":
-        return { result: transactionHash };
-      case "eth_getTransactionReceipt":
-        traded = true;
-        failReads = true;
-        return { result: receipt };
-      default:
-        return { result: readResult(method, traded ? UNIT : 0n) };
+    if (method === "eth_getTransactionReceipt") {
+      traded = true;
+      failReads = true;
     }
+    return {
+      result: demoRpcResult(method, { shares: traded ? UNIT : 0n }),
+    };
   });
   await page.goto("/");
-  await addAuthenticator(page);
+  await addVirtualAuthenticator(page);
   await page
     .getByRole("button", { name: "Create a new wallet", exact: true })
     .click();
@@ -257,9 +153,9 @@ test("a failed refresh after buying preserves the saved basis until balances rec
 test("creating an account excludes the remembered passkey until it is removed", async ({
   page,
 }) => {
-  await routeRpc(page, (method) => ({ result: readResult(method, 0n) }));
+  await routeDemoRpc(page, (method) => ({ result: demoRpcResult(method) }));
   await page.goto("/");
-  const { client, authenticatorId } = await addAuthenticator(page);
+  const { client, authenticatorId } = await addVirtualAuthenticator(page);
 
   await page
     .getByRole("button", { name: "Create a new wallet", exact: true })
@@ -345,7 +241,7 @@ test("creating an account excludes the remembered passkey until it is removed", 
 test("sign-in is primary in passkey mode and vault creation is primary in vault mode", async ({
   page,
 }) => {
-  await routeRpc(page, (method) => ({ result: readResult(method, 0n) }));
+  await routeDemoRpc(page, (method) => ({ result: demoRpcResult(method) }));
   await page.goto("/");
   const primary = page.locator(".connect-cta .btn.primary");
   await expect(primary).toHaveText("Sign in with a passkey");
@@ -364,7 +260,7 @@ test("an incomplete sign-in can be retried without creating a passkey", async ({
       throw new Error("Sign-in must not create a passkey");
     };
   });
-  await routeRpc(page, (method) => ({ result: readResult(method, 0n) }));
+  await routeDemoRpc(page, (method) => ({ result: demoRpcResult(method) }));
   await page.goto("/");
   const signin = page.getByRole("button", { name: /^Sign in/u });
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -384,9 +280,9 @@ test("an incomplete sign-in can be retried without creating a passkey", async ({
 test("sign-in discovers an existing passkey without a saved credential ID", async ({
   page,
 }) => {
-  await routeRpc(page, (method) => ({ result: readResult(method, 0n) }));
+  await routeDemoRpc(page, (method) => ({ result: demoRpcResult(method) }));
   await page.goto("/");
-  const { client, authenticatorId } = await addAuthenticator(page);
+  const { client, authenticatorId } = await addVirtualAuthenticator(page);
   await page
     .getByRole("button", { name: "Create a new wallet", exact: true })
     .click();

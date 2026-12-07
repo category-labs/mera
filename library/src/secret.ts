@@ -1,11 +1,13 @@
+import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { base64urlnopad } from "@scure/base";
-import { base64UrlDecode, isStringArray } from "./encoding.js";
-import { MeraError, withCreatedCredential } from "./errors.js";
 import {
-  createPasskeyWithPrfOutput,
-  getPasskeyPrfOutput,
+  base64UrlDecode,
+  isRecord,
+  isStringArray,
   toCredentialMetadata,
-} from "./passkey.js";
+} from "./encoding.js";
+import { MeraError, withCreatedCredential } from "./errors.js";
+import { createPasskeyWithPrfOutput, getPasskeyPrfOutput } from "./passkey.js";
 import type { PasskeySecretVault } from "./types.js";
 import { getSubtleCrypto, randomBytes } from "./webcrypto.js";
 
@@ -18,9 +20,7 @@ const GCM_TAG_LENGTH = 16;
 
 // HKDF info keeps the encryption key distinct from any other key derived from
 // the same PRF output.
-const SECRET_ENCRYPTION_INFO = new TextEncoder().encode(
-  "mera.v1.encrypt.secret"
-);
+const SECRET_ENCRYPTION_INFO = utf8ToBytes("mera.v1.encrypt.secret");
 
 // Derives the non-extractable AES-256-GCM vault key with HKDF-SHA-256.
 async function deriveEncryptionKey(
@@ -245,7 +245,7 @@ async function createSecretVaultWithNewPasskey({
  * A fresh random PRF salt is generated internally and stored in the returned
  * vault.
  * @throws MeraError with code `PRF_UNAVAILABLE` when the authenticator does not return a usable 32-byte PRF output.
- * @throws MeraError with code `INPUT_INVALID` when `secret` is empty, or `credential.credentialId` is empty or not canonical base64url.
+ * @throws MeraError with code `INPUT_INVALID` when `secret` is empty, `credential.credentialId` is empty or not canonical base64url, or `immediate` is combined with `credential`.
  * @throws MeraError with code `CRYPTO_UNAVAILABLE` when `crypto.getRandomValues` or `crypto.subtle` is unavailable, or `crypto.subtle` lacks the HKDF or AES-GCM support the vault needs.
  * @throws MeraError with code `PASSKEY_CANCELLED` when the person dismisses the prompt, it times out, or no passkey answers.
  * @throws MeraError with code `PASSKEY_OPERATION_FAILED` when WebAuthn is unavailable, fails for another reason, or returns an unexpected credential.
@@ -345,31 +345,24 @@ async function decryptSecretVault({
 function parseSecretVault(value: unknown): PasskeySecretVault {
   const vault = typeof value === "string" ? parseJsonVault(value) : value;
 
-  if (typeof vault !== "object" || vault === null || Array.isArray(vault)) {
+  if (!isRecord(vault)) {
     throw new MeraError("VAULT_FORMAT_INVALID", "Vault must be an object");
   }
 
-  const { version, credential, prfSalt, nonce, ciphertext } = vault as Record<
-    string,
-    unknown
-  >;
+  const { version, credential, prfSalt, nonce, ciphertext } = vault;
 
   if (version !== 1) {
     throw new MeraError("VAULT_FORMAT_INVALID", "Vault version must be 1");
   }
 
-  if (
-    typeof credential !== "object" ||
-    credential === null ||
-    Array.isArray(credential)
-  ) {
+  if (!isRecord(credential)) {
     throw new MeraError(
       "VAULT_FORMAT_INVALID",
       "Vault credential must be an object"
     );
   }
 
-  const { credentialId, transports } = credential as Record<string, unknown>;
+  const { credentialId, transports } = credential;
 
   if (transports !== undefined && !isStringArray(transports)) {
     throw new MeraError(

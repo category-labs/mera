@@ -1,6 +1,10 @@
 import { base64urlnopad } from "@scure/base";
 import type { MeraErrorCode } from "./errors.js";
 import { MeraError } from "./errors.js";
+import type {
+  PasskeyCredentialMetadata,
+  PasskeyCredentialTransport,
+} from "./types.js";
 
 function normalizePrfOutput(
   value: ArrayBuffer | ArrayBufferView | ArrayLike<number>
@@ -72,10 +76,32 @@ function base64UrlDecode(
   return bytes;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function isStringArray(value: unknown): value is string[] {
   return (
     Array.isArray(value) && value.every((item) => typeof item === "string")
   );
 }
 
-export { base64UrlDecode, isStringArray, normalizePrfOutput };
+// Leaves out absent transports, so returned metadata and vaults hold no
+// undefined field.
+function toCredentialMetadata(
+  credentialId: string,
+  transports: readonly PasskeyCredentialTransport[] | undefined
+): PasskeyCredentialMetadata {
+  return {
+    credentialId,
+    ...(transports === undefined ? {} : { transports: [...transports] }),
+  };
+}
+
+export {
+  base64UrlDecode,
+  isRecord,
+  isStringArray,
+  normalizePrfOutput,
+  toCredentialMetadata,
+};

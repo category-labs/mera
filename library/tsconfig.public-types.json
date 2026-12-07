@@ -13,11 +13,7 @@
   // The DOM-free entry points and, through them, every declaration they import.
   // dist/viem.d.ts and dist/wagmi.d.ts stay out: they import viem and
   // @wagmi/core, whose types are theirs to define.
-  "include": [
-    "dist/index.d.ts",
-    "dist/react-native-webauthn-client.d.ts",
-    "test/public-api-types.test-d.ts"
-  ],
+  "include": ["dist/index.d.ts", "dist/react-native-webauthn-client.d.ts"],
   // tsc excludes outDir by default, and outDir is the inherited dist/, which
   // would drop the one file this checks.
   "exclude": []

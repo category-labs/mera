@@ -3,15 +3,14 @@ import type {
   PasskeyCredentialTransport,
   PasskeySecretVault,
 } from "../dist/index.js";
-import { MeraError } from "../dist/index.js";
 import {
-  createSecretVault,
   createSecretVaultWithExistingPasskey,
   createSecretVaultWithNewPasskey,
-  decryptSecretVault,
   decryptSecretVaultWithPasskey,
+  MeraError,
   parseSecretVault,
-} from "../dist/secret.js";
+} from "../dist/index.js";
+import { createSecretVault, decryptSecretVault } from "../dist/secret.js";
 import {
   CREDENTIAL_ID_BASE64URL,
   DEFAULT_PRF_SALT,

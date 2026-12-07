@@ -48,8 +48,8 @@ function toViemAccount(
   function signHash(hash: Hash): Signature {
     const { compact, recovery } = session.signDigest(hexToBytes(hash));
     return {
-      r: toHex(compact.slice(0, 32)),
-      s: toHex(compact.slice(32, 64)),
+      r: toHex(compact.subarray(0, 32)),
+      s: toHex(compact.subarray(32, 64)),
       // Legacy transaction serialization reads `v` (EIP-155); everything else
       // reads `yParity`, so the signature carries both.
       v: BigInt(27 + recovery),

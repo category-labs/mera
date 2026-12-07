@@ -1,11 +1,10 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { base64urlnopad } from "@scure/base";
-import { base64UrlDecode } from "./encoding.js";
+import { base64UrlDecode, toCredentialMetadata } from "./encoding.js";
 import { MeraError, toPasskeyError, withCreatedCredential } from "./errors.js";
 import type {
   PasskeyCredentialMetadata,
-  PasskeyCredentialTransport,
   PasskeyRelyingParty,
 } from "./types.js";
 import type { WebAuthnClient } from "./webauthn.js";
@@ -281,18 +280,6 @@ declare namespace getPasskeyPrfOutput {
   };
 }
 
-// Leaves out absent transports, so returned metadata and vaults hold no
-// undefined field.
-function toCredentialMetadata(
-  credentialId: string,
-  transports: readonly PasskeyCredentialTransport[] | undefined
-): PasskeyCredentialMetadata {
-  return {
-    credentialId,
-    ...(transports === undefined ? {} : { transports: [...transports] }),
-  };
-}
-
 /**
  * Decodes a stored credential ID and rejects an empty ID, which would
  * otherwise fail to pin or exclude a credential.
@@ -350,8 +337,4 @@ function copyPrfOutput(prfOutput: Uint8Array): Uint8Array<ArrayBuffer> {
   return new Uint8Array(prfOutput);
 }
 
-export {
-  createPasskeyWithPrfOutput,
-  getPasskeyPrfOutput,
-  toCredentialMetadata,
-};
+export { createPasskeyWithPrfOutput, getPasskeyPrfOutput };

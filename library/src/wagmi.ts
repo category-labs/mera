@@ -28,14 +28,10 @@ import {
   UserRejectedRequestError,
 } from "viem";
 import { deriveEvmPrivateKey } from "./chains/evm.js";
-import { isStringArray } from "./encoding.js";
+import { isRecord, isStringArray, toCredentialMetadata } from "./encoding.js";
 import { MeraError } from "./errors.js";
 import { checkAccountIndex } from "./hd.js";
-import {
-  createPasskeyWithPrfOutput,
-  getPasskeyPrfOutput,
-  toCredentialMetadata,
-} from "./passkey.js";
+import { createPasskeyWithPrfOutput, getPasskeyPrfOutput } from "./passkey.js";
 import { createSecp256k1SigningSession } from "./secp256k1.js";
 import type {
   PasskeyCredentialMetadata,
@@ -572,17 +568,14 @@ function rejectCeremony(error: unknown): never {
 }
 
 function isStoredAccount(value: unknown): value is StoredAccount {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
-  const { address, credential } = value as Record<string, unknown>;
-  if (!isAddressString(address)) {
+  const { address, credential } = value;
+  if (!(isAddressString(address) && isRecord(credential))) {
     return false;
   }
-  if (typeof credential !== "object" || credential === null) {
-    return false;
-  }
-  const { credentialId, transports } = credential as Record<string, unknown>;
+  const { credentialId, transports } = credential;
   return (
     typeof credentialId === "string" &&
     (transports === undefined || isStringArray(transports))
@@ -603,7 +596,7 @@ function parseTypedData(value: unknown, chainId: number): TypedDataDefinition {
       throw new InvalidParamsRpcError(cause as Error);
     }
   }
-  if (typeof typedData !== "object" || typedData === null) {
+  if (!isRecord(typedData)) {
     throw new InvalidParamsRpcError(new Error("typed data must be an object"));
   }
   // viem's hashing validates the structure and each value against its type.
@@ -632,7 +625,7 @@ function parseTransactionRequest(
   transaction: unknown,
   chainId: number
 ): { from: unknown; request: Record<string, unknown> } {
-  if (typeof transaction !== "object" || transaction === null) {
+  if (!isRecord(transaction)) {
     throw new InvalidParamsRpcError(new Error("transaction must be an object"));
   }
   // Blob (EIP-4844) and set-code (EIP-7702) fields land in `unsupported`.
@@ -651,7 +644,7 @@ function parseTransactionRequest(
     type,
     value,
     ...unsupported
-  } = transaction as Record<string, unknown>;
+  } = transaction;
   const field = Object.keys(unsupported).find(
     (key) => unsupported[key] !== undefined
   );

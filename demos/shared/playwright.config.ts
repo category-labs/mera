@@ -12,17 +12,11 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
   use: { trace: "retain-on-failure" },
-  projects: [
-    {
-      name: "unit",
-      testMatch: ["market.spec.ts", "position.spec.ts", "ui.spec.ts"],
-    },
-    ...demos.map(({ name, port }) => ({
-      name,
-      testMatch: "trading.spec.ts",
-      use: { baseURL: `http://localhost:${port}` },
-    })),
-  ],
+  projects: demos.map(({ name, port }) => ({
+    name,
+    testMatch: "trading.spec.ts",
+    use: { baseURL: `http://localhost:${port}` },
+  })),
   webServer: demos.map(({ name, port }) => ({
     command: `npm run dev -w demos/${name} -- --host localhost --port ${port} --strictPort`,
     cwd: repositoryRoot,

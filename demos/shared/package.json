@@ -25,7 +25,8 @@
     "./ui": "./src/ui.ts"
   },
   "scripts": {
-    "test": "tsc && playwright test",
+    "test": "tsc && npm run test:unit && playwright test",
+    "test:unit": "playwright test --config playwright.unit.config.ts",
     "typecheck": "tsc"
   },
   "dependencies": {

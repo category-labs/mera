@@ -13,8 +13,7 @@
     "@category-labs/mera": "*",
     "@category-labs/mera-demo-shared": "*",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "viem": "2.58.10"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

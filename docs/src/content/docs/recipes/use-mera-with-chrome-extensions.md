@@ -3,7 +3,7 @@ title: Use mera with Chrome extensions
 description: Choose the relying party ID and the page that runs passkey ceremonies in a Chrome extension.
 ---
 
-A Chrome extension runs mera on its own pages. Two choices shape the integration: the relying party ID the passkeys belong to, and the page that runs the WebAuthn ceremony.
+A Chrome extension runs mera on its own pages. Two choices shape the integration: the relying party ID the passkeys belong to, and the page that runs the [WebAuthn](https://www.w3.org/TR/webauthn-3/) ceremony.
 
 ## Choose the relying party ID
 

@@ -34,10 +34,13 @@ const twoslasher = createTwoslasher({
 });
 
 const contentFiles = await Promise.all(
-  (await listContentFiles(contentDirectory)).map(async (path) => ({
-    path,
-    source: await readFile(path, "utf8"),
-  }))
+  (await readdir(contentDirectory, { recursive: true }))
+    .filter((entry) => [".md", ".mdx"].includes(extname(entry)))
+    .sort()
+    .map(async (entry) => {
+      const path = join(contentDirectory, entry);
+      return { path, source: await readFile(path, "utf8") };
+    })
 );
 
 const failures = [];
@@ -66,21 +69,6 @@ for (const { path, source } of contentFiles) {
 
 if (failures.length > 0) {
   throw new Error(`TypeScript code blocks failed:\n\n${failures.join("\n\n")}`);
-}
-
-/** @param {string} directory */
-async function listContentFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = await Promise.all(
-    entries.map((entry) => {
-      const path = join(directory, entry.name);
-      if (entry.isDirectory()) {
-        return listContentFiles(path);
-      }
-      return [".md", ".mdx"].includes(extname(entry.name)) ? [path] : [];
-    })
-  );
-  return files.flat().sort();
 }
 
 /** @param {ts.Diagnostic} diagnostic */

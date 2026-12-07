@@ -63,6 +63,13 @@ Secret bytes to encrypt. Any non-empty length.
 
 WebAuthn timeout in milliseconds.
 
+### options.immediate
+
+- Type: `boolean`
+- Optional; defaults to `false`
+
+Asks only for passkeys already on this device, and rejects at once, with no prompt, when there is none. Cannot be combined with `credential`. [getPasskeyPrfOutput](/reference/get-passkey-prf-output/#notes) lists where immediate requests run.
+
 ### options.webAuthnClient
 
 - Type: `WebAuthnClient`
@@ -83,9 +90,9 @@ A JSON-safe vault with `version`, `credential`, `prfSalt`, `nonce`, and `ciphert
 ## Errors
 
 - [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable): the authenticator did not return a usable 32-byte PRF output.
-- [`INPUT_INVALID`](/reference/errors/#input_invalid): `secret` is empty, or `credential.credentialId` is empty or not canonical base64url.
+- [`INPUT_INVALID`](/reference/errors/#input_invalid): `secret` is empty, `credential.credentialId` is empty or not canonical base64url, or `immediate` is combined with `credential`.
 - [`CRYPTO_UNAVAILABLE`](/reference/errors/#crypto_unavailable): the runtime provides no `crypto.getRandomValues` or `crypto.subtle`, or its `crypto.subtle` lacks the HKDF or AES-GCM support the vault needs.
-- [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled)
+- [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled), including an `immediate` request that finds no passkey on the device.
 - [`PASSKEY_OPERATION_FAILED`](/reference/errors/#passkey_operation_failed)
 
 ## See also

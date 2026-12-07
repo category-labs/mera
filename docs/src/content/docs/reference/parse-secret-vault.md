@@ -46,4 +46,4 @@ A validated vault with `version`, `credential`, `prfSalt`, `nonce`, and `ciphert
 ## See also
 
 - [Secret vault format](/reference/secret-vault-format/): the v1 schema this function enforces.
-- [Use an existing secret](/recipes/use-an-existing-secret/): parse-then-unlock in context.
+- [Encrypt an existing secret with a passkey](/recipes/use-an-existing-secret/): parse-then-unlock in context.

@@ -14,8 +14,8 @@ export default defineEcConfig({
       includeJsDoc: true,
       instanceConfigs: {
         twoslash: {
-          // Version 0.6.1 ignores `false`; an always-matching trigger applies
-          // Twoslash to every block in the configured languages.
+          // expressive-code-twoslash ignores `false`; an always-matching
+          // trigger applies Twoslash to every block in the configured languages.
           explicitTrigger: /^/u,
           languages: ["ts", "tsx"],
         },

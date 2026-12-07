@@ -3,7 +3,7 @@ title: WebAuthnClient
 description: An abstraction layer between mera's passkey functions and a platform's WebAuthn API.
 ---
 
-`WebAuthnClient` is the abstraction layer between mera's passkey functions and a platform's WebAuthn API. For each call, mera builds a request that the client converts to the platform's format and sends to the API.
+`WebAuthnClient` is the abstraction layer between mera's passkey functions and a platform's [WebAuthn](https://www.w3.org/TR/webauthn-3/) API. For each call, mera builds a request that the client converts to the platform's format and sends to the API.
 
 The built-in browser client calls `navigator.credentials`. Apps on other platforms can provide a client that implements `createCredential` and `getCredential`.
 

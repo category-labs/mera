@@ -38,7 +38,7 @@ jobs:
           PR_URL: ${{ github.event.pull_request.url }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            gh api --paginate "$PR_URL/files" --jq '.[].filename' > changed-files.txt
+            gh api --paginate "$PR_URL/files" --jq '.[] | .filename, (.previous_filename // empty)' > changed-files.txt
             matches() { grep -qE "$1" changed-files.txt && echo true || echo false; }
           else
             matches() { echo true; }

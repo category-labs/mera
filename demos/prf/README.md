@@ -1,7 +1,7 @@
 # mera PRF demo
 
-This standalone page is an interactive visualization of how passkey PRF output
-can determine BIP-39, EVM, and Solana account data.
+Interactive standalone page showing how a passkey PRF output derives BIP-39,
+EVM, and Solana account data.
 
 ## Development
 
@@ -22,9 +22,8 @@ npm run build -w demos/prf
 
 ## Embed
 
-The hosted page is available at `https://mera.category.xyz/prf-demo/`. This
-example follows content height changes and limits the applied height to 1600
-pixels:
+Hosted at `https://mera.category.xyz/prf-demo/`. This snippet resizes the iframe
+to match content height (up to 1600px):
 
 ```html
 <iframe
@@ -52,5 +51,5 @@ pixels:
 </script>
 ```
 
-Only the content height crosses the frame boundary. Inputs and derived values
-stay inside the frame.
+Only content height crosses the frame boundary; inputs and derived values stay
+inside the frame.

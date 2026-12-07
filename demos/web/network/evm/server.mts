@@ -1,12 +1,14 @@
 // JSON-RPC guard in front of the demo network's anvil node.
 //
-// Anvil exposes cheat methods (anvil_*, evm_*, hardhat_*) that let any caller
-// rewrite chain state. This server owns the public port instead: anvil binds
-// to localhost inside the container, ordinary JSON-RPC namespaces are
-// forwarded, and everything else is refused. Funding happens through one
-// guarded method, demo_fundAccount, whose policy lives here on the server.
-// The guard also deploys the demo's stock contract at boot and reports its
-// address through demo_market.
+// Anvil exposes cheat methods (anvil_*, evm_*, hardhat_*) and unlocked-account
+// signing/sending methods (eth_sendTransaction, eth_sendUnsignedTransaction,
+// etc.) that let callers bypass signing or rewrite chain state. This server
+// owns the public port instead: anvil binds to localhost inside the container,
+// only an explicit allowlist of read-only JSON-RPC methods and
+// eth_sendRawTransaction are forwarded, and everything else is refused. Funding
+// happens through one guarded method, demo_fundAccount, whose policy lives here
+// on the server. The guard also deploys the demo's stock contract at boot and
+// reports its address through demo_market.
 //
 // The file runs directly under Node 26's type stripping, so it must stay
 // within erasable TypeScript syntax; tsconfig.json enforces that. The .mts
@@ -19,19 +21,38 @@ import { DEMO_STOCK_CREATION_BYTECODE } from "./demoStock.mts";
 
 const PORT = Number(process.env.PORT ?? 8545);
 const ANVIL_URL = "http://127.0.0.1:8546";
-// Method namespaces the network exposes; every other method is refused.
-const ALLOWED_PREFIXES = ["eth_", "net_", "web3_"];
-// Methods within the allowed namespaces that sign or send with anvil's
-// unlocked dev accounts. Refused so the node never signs for a caller,
-// which would sidestep demo_fundAccount as a way to move funds; the demo
-// signs locally and broadcasts raw transactions.
-const REFUSED_METHODS = new Set([
-  "eth_sendTransaction",
-  "eth_signTransaction",
-  "eth_sign",
-  "eth_signTypedData",
-  "eth_signTypedData_v3",
-  "eth_signTypedData_v4",
+// Explicit allowlist of read-only JSON-RPC methods plus eth_sendRawTransaction.
+// Everything else (including anvil cheat methods and unlocked-account methods
+// such as eth_sendTransaction, eth_sendTransactionSync, and
+// eth_sendUnsignedTransaction) is refused by default; the demo signs locally
+// and broadcasts raw transactions.
+const ALLOWED_METHODS = new Set([
+  "eth_blobBaseFee",
+  "eth_blockNumber",
+  "eth_call",
+  "eth_chainId",
+  "eth_estimateGas",
+  "eth_feeHistory",
+  "eth_gasPrice",
+  "eth_getBalance",
+  "eth_getBlockByHash",
+  "eth_getBlockByNumber",
+  "eth_getBlockReceipts",
+  "eth_getBlockTransactionCountByHash",
+  "eth_getBlockTransactionCountByNumber",
+  "eth_getCode",
+  "eth_getLogs",
+  "eth_getStorageAt",
+  "eth_getTransactionByBlockHashAndIndex",
+  "eth_getTransactionByBlockNumberAndIndex",
+  "eth_getTransactionByHash",
+  "eth_getTransactionCount",
+  "eth_getTransactionReceipt",
+  "eth_maxPriorityFeePerGas",
+  "eth_sendRawTransaction",
+  "eth_syncing",
+  "net_version",
+  "web3_clientVersion",
 ]);
 // Funding policy: balances below the threshold are raised by the top-up,
 // which reads as the $10,000 a paper-trading account opens with; the
@@ -317,10 +338,7 @@ async function handle(
     return;
   }
 
-  if (
-    REFUSED_METHODS.has(method) ||
-    !ALLOWED_PREFIXES.some((prefix) => method.startsWith(prefix))
-  ) {
+  if (!ALLOWED_METHODS.has(method)) {
     respond(
       response,
       200,
@@ -380,6 +398,13 @@ try {
 http
   .createServer((request, response) => {
     handle(request, response).catch(() => {
+      if (response.writableEnded) {
+        return;
+      }
+      if (response.headersSent) {
+        response.end();
+        return;
+      }
       respond(response, 500, rpcError(null, -32_603, "Internal error."));
     });
   })

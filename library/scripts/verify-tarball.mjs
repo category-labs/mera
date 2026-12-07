@@ -37,7 +37,7 @@ for (const license of ["LICENSE-MIT", "LICENSE-APACHE"]) {
 const packOutput = execFileSync(
   "npm",
   ["pack", "--dry-run", "--json", "--ignore-scripts"],
-  { encoding: "utf8" }
+  { cwd: new URL("..", import.meta.url), encoding: "utf8" }
 );
 // npm <= 11 prints an array of pack reports; npm 12 prints an object keyed
 // by package name. Either way, the first value is this package's report.

@@ -13,13 +13,13 @@ import {
 import { createSecretVault, decryptSecretVault } from "../dist/secret.js";
 import {
   CREDENTIAL_ID_BASE64URL,
+  CREDENTIAL_ID_BYTES,
   DEFAULT_PRF_SALT,
   readEvaluatedPrfSalt,
   rp,
   stubClient,
   stubPublicKeyCredential,
   user,
-  withCountedRandomness,
   withStubbedGlobal,
 } from "./helpers.js";
 
@@ -46,7 +46,19 @@ async function createTestVault(
 }
 
 test("createSecretVault draws one 12-byte nonce from crypto.getRandomValues", async () => {
-  const { calls, bytesDrawn } = await withCountedRandomness(createTestVault);
+  const { crypto } = globalThis;
+  let calls = 0;
+  let bytesDrawn = 0;
+  const countingCrypto = {
+    subtle: crypto.subtle,
+    getRandomValues(array: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+      calls += 1;
+      bytesDrawn += array.byteLength;
+      return crypto.getRandomValues(array);
+    },
+  };
+
+  await withStubbedGlobal("crypto", countingCrypto, createTestVault);
 
   expect(calls).toBe(1);
   expect(bytesDrawn).toBe(12);
@@ -477,7 +489,7 @@ test("createSecretVaultWithNewPasskey forwards excludeCredentials and surfaces P
 
   expect(calls.create).toHaveLength(1);
   expect(calls.create[0]?.excludeCredentials).toEqual([
-    { credentialId: new Uint8Array([1, 2, 3, 4]), transports: undefined },
+    { credentialId: CREDENTIAL_ID_BYTES, transports: undefined },
   ]);
   expect(secret).toEqual(SECRET);
 });

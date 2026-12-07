@@ -15,6 +15,6 @@
   // @wagmi/core, whose types are theirs to define.
   "include": ["dist/index.d.ts", "dist/react-native-webauthn-client.d.ts"],
   // tsc excludes outDir by default, and outDir is the inherited dist/, which
-  // would drop the one file this checks.
+  // would drop the files this checks.
   "exclude": []
 }

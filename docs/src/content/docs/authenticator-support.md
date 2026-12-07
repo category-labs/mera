@@ -35,11 +35,11 @@ Native apps can use PRF on iOS 18 or later and Android 9 or later.
 
 On desktop Chrome, only passkeys saved to Google Password Manager carry PRF. The local profile authenticator lacks `hmac-secret`, the [CTAP](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html) primitive behind PRF.
 
-Chrome may create the passkey in the local profile instead of Google Password Manager when its "Offer to save passwords and passkeys" setting is off, or when a third-party password-manager extension intercepts WebAuthn and relays the browser fallback [ceremony](/concepts/passkeys-and-prf/#ceremonies-and-prompts). Either way the passkey exists but returns no PRF output, so mera cannot use it and [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) fails.
+Chrome can create the passkey in the local profile instead of Google Password Manager when its "Offer to save passwords and passkeys" setting is off, or when a third-party password-manager extension intercepts WebAuthn and relays the browser fallback [ceremony](/concepts/passkeys-and-prf/#ceremonies-and-prompts). The passkey is created without PRF, so [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) fails with [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable).
 
 ## Passkeys without PRF
 
-As of 2026-10, no browser reports in advance whether a new passkey will support PRF. `PublicKeyCredential.getClientCapabilities()` describes the browser alone: Chrome reports `"extension:prf": true` even when the passkey will land in the Chrome profile authenticator, and Safari reports no extension keys. A passkey without PRF shows up only when [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) fails with [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable).
+As of 2026-10, no browser reports in advance whether a new passkey will support PRF. `PublicKeyCredential.getClientCapabilities()` describes the browser alone: Chrome reports `"extension:prf": true` even when the passkey is saved to the Chrome profile authenticator, and Safari reports no extension keys. A passkey without PRF is detected only when [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) fails with [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable).
 
 ## See also
 

@@ -3,7 +3,7 @@ title: Passkey accounts
 description: Accounts derived from a passkey with no stored secret.
 ---
 
-In mera's model, a passkey account is a blockchain account whose keys derive from a passkey's [PRF output](/concepts/passkeys-and-prf/), the 32 secret bytes a passkey returns deterministically. mera evaluates the PRF with a fixed salt, so each [ceremony](/concepts/passkeys-and-prf/#ceremonies-and-prompts) recomputes the same accounts on every device the passkey syncs to, with no secret stored anywhere. mera derives the account keys with the HD (hierarchical deterministic) [derivation standards](/concepts/entropy-keys-and-accounts/) wallet apps use, and an app can apply another scheme to the same 32 bytes.
+A passkey account derives its keys from a passkey's 32-byte [PRF output](/concepts/passkeys-and-prf/). Because mera uses a fixed salt, each [ceremony](/concepts/passkeys-and-prf/#ceremonies-and-prompts) reproduces the same keys on every synced device without storing a secret. mera derives keys using standard HD [derivation](/concepts/entropy-keys-and-accounts/), or an app can apply its own scheme to the 32 bytes.
 
 ## Losing the passkey
 
@@ -11,7 +11,7 @@ The accounts may be unrecoverable if the passkey is deleted, not synced, tied to
 
 ## When the secret already exists
 
-What if a seed phrase or another secret already exists, and the goal is passkey access to it? Passkey accounts are rooted in the passkey itself, so an account that predates the passkey cannot become one. The app can instead lock the existing secret to the passkey with a [secret vault](/concepts/secret-vaults/).
+An existing recovery phrase or private key cannot become a passkey account because passkey accounts derive from the passkey itself. To protect an existing secret with a passkey, encrypt it in a [secret vault](/concepts/secret-vaults/).
 
 ## See also
 

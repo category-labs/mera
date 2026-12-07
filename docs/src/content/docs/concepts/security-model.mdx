@@ -5,27 +5,27 @@ description: What mera protects, what it cannot, and the risks left to the app.
 
 import TrustBoundary from "../../../assets/diagrams/trust-boundary.svg";
 
-mera produces software keys and not hardware-backed ones. The [PRF output](/concepts/passkeys-and-prf/) and every key derived from it are bytes in the memory of the code that calls mera. Only the passkey private key stays inside the authenticator.
+mera derives software keys in application memory. The [PRF output](/concepts/passkeys-and-prf/) and every key derived from it live in the calling code's memory; only the passkey private key stays inside the authenticator.
 
-The library host decides who can reach those bytes. In a web page, every script the page loads runs in the same JavaScript environment as mera. The diagram below shows a web page under the rpId.
+The host environment determines who can reach those bytes. In a web page, every loaded script shares the JavaScript environment with mera. The diagram below shows a web page under the rpId.
 
-- Whoever takes over a hostname under the rpId (the relying party domain) can serve a page there and run a ceremony, which returns the PRF output that the account keys derive from.
-- A script in that environment can replace the browser APIs mera calls and keep the PRF output a ceremony returns. It also signs with any live session it reaches. Injected scripts and malicious dependencies run there. An extension content script stays isolated until the extension injects code into the page.
-- mera treats the selected [`WebAuthnClient`](/reference/web-authn-client/) as trusted. In the included React Native client, the trusted code also includes `react-native-passkey`.
-- Losing access to the passkey without a backup or export also loses access to the accounts derived from it.
-- A passkey works only under the rpId it was created for: after a domain migration, passkey accounts can no longer be reproduced and vaults can no longer be decrypted. Accounts need an export path before any planned migration.
-- Secrets encrypted with one reused PRF output share an encryption key, and exposing that key exposes them all. The vault functions generate a fresh random 32-byte salt per secret.
-- The only runtime dependencies are `@noble/*` and `@scure/*`, well-known audited cryptography libraries.
+- Anyone who controls a hostname under the rpId (the relying party domain) can serve a page there, run a ceremony, and obtain the PRF output.
+- Any script in the same JavaScript environment (including injected scripts or compromised dependencies) can override browser APIs to capture the PRF output or sign with a live session. Extension content scripts stay isolated unless they inject code into the page.
+- mera trusts the configured [`WebAuthnClient`](/reference/web-authn-client/), including `react-native-passkey` when using the React Native client.
+- Losing the passkey without a backup or export loses access to its accounts.
+- A passkey works only under its original rpId. Moving domains breaks passkey account derivation and vault decryption, so accounts need an export path before any domain migration.
+- Reusing one PRF output across multiple secrets derives the same encryption key, so exposing that key exposes them all. The vault functions avoid this by generating a fresh random 32-byte salt per secret.
+- Runtime dependencies are limited to `@noble/*` and `@scure/*`, audited cryptography libraries.
 
 <TrustBoundary />
 
 ## Zeroing
 
-mera zeroes every sensitive buffer it allocates once it no longer needs it. Input buffers belong to the caller, and so do the buffers mera returns.
+mera zeroes sensitive buffers it allocates once they are no longer needed. Input and returned buffers belong to the caller.
 
-Zeroing bounds how long key material stays readable. It reduces the chance that a key appears in a crash dump, a swap or hibernation file, a heap snapshot, or an error report that serializes the object graph.
+Zeroing limits how long key material stays readable in memory, reducing exposure in crash dumps, swap files, heap snapshots, and serialized error reports.
 
-A zeroed buffer is not proof the bytes left the process. Garbage collection copies values, in ways that differ between JavaScript engines. Dependencies may also keep copies mera cannot zero, such as private keys converted to immutable bigint scalars.
+Zeroing cannot guarantee bytes have left the process: JavaScript garbage collectors can copy buffers, and dependencies can retain copies mera cannot zero (such as private keys converted to immutable `bigint` scalars).
 
 ## See also
 

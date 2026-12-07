@@ -64,15 +64,16 @@ const { prfOutput, credentialId } = await getPasskeyPrfOutput({
   credential: known,
 });
 
-// With no stored record, the browser may have used any discoverable passkey.
 const record =
   known?.credentialId === credentialId ? known : { credentialId };
 localStorage.setItem("app.derivedCredential", JSON.stringify(record));
 ```
 
+Without a stored record, the browser can pick any discoverable passkey for `rpId`, so only reuse stored `transports` when the returned `credentialId` matches.
+
 ## Offer one button
 
-On a visit with no stored record, a single "Continue with passkey" button can sign in when the device holds a passkey and offer the other paths when it does not. `immediate` asks only for passkeys already on this device and rejects at once, with no prompt, when there is none:
+When no credential is stored, a single "Continue with passkey" button can try signing in silently on this device first. `immediate: true` checks only local passkeys and rejects immediately without a prompt when none exists:
 
 ```ts
 const rpId = "account.example.com";
@@ -105,11 +106,11 @@ async function signInOnThisDevice(): Promise<Uint8Array | undefined> {
 const prfOutput = await signInOnThisDevice();
 ```
 
-The trade-off: `immediate` skips passkeys on other devices, so a person whose passkey is on their phone gets `undefined` too. When `prfOutput` is `undefined`, the app offers "Create a passkey" and "Use a passkey from another device", a sign-in without `immediate`. Browsers without immediate mode ignore the option and show their usual prompt.
+`immediate` skips passkeys on other devices (such as a phone), so `undefined` covers both new visitors and cross-device passkeys. When it returns `undefined`, offer both "Create a passkey" and a normal sign-in without `immediate`. Browsers without immediate mode ignore the option and show their usual prompt.
 
 ## Avoid duplicate passkeys
 
-When the app still has a remembered credential ID, pass it in `excludeCredentials` during creation. When the selected authenticator honors `excludeCredentials` and still holds that passkey, creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) instead of creating a duplicate, and the app can sign in with it:
+Pass a remembered credential ID in `excludeCredentials` during creation. If the authenticator honors `excludeCredentials` and still holds that passkey, creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) so the app can sign in instead of creating a duplicate:
 
 ```ts
 const rpId = "account.example.com";
@@ -163,7 +164,7 @@ async function createOrReusePasskey() {
 
 Credential IDs hold no key material, so the app can keep them after sign-out. The authenticator prompts before rejecting with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists), so falling back to `getPasskeyPrfOutput` shows a second prompt when the passkey still exists. Success does not prove the old passkey is gone: the authenticator may ignore `excludeCredentials`, or the passkey may live in another provider or device.
 
-A creation can fail after its ceremony completed, for example when the person dismisses the second prompt that [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) shows on some authenticators. The passkey then stays on the authenticator, and the error carries its metadata as `credential`. The function stores it, so on the next call creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) and the function signs in with that passkey.
+If creation fails after the passkey was created (for example, when the second fallback prompt from [createPasskeyWithPrfOutput](/reference/create-passkey-with-prf-output/) is dismissed), the thrown `MeraError` attaches the new passkey's metadata as `error.credential`. Saving it lets the next attempt reject with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) and sign in instead.
 
 ## Derive numbered accounts
 
@@ -194,9 +195,7 @@ function openSolanaAccount(prfOutput: Uint8Array, accountIndex: number) {
 }
 ```
 
-Each session copies the key, so the helpers zero the derived key right away.
-
-Build the account list from these helpers. The PRF output reproduces every account, so it is zeroed once they are open:
+Each session copies its private key, so the helpers zero `privateKey` right away. Once all accounts are open, zero `prfOutput` as well:
 
 ```ts
 import type {

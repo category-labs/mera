@@ -3,7 +3,7 @@ title: Use mera with Chrome extensions
 description: Choose the relying party ID and the page that runs passkey ceremonies in a Chrome extension.
 ---
 
-A Chrome extension runs mera on its own pages. Two choices shape the integration: the relying party ID the passkeys belong to, and the page that runs the [WebAuthn](https://www.w3.org/TR/webauthn-3/) ceremony.
+Chrome extensions need two decisions when integrating mera: which relying party ID to bind passkeys to, and which page runs the [WebAuthn](https://www.w3.org/TR/webauthn-3/) ceremony.
 
 ## Choose the relying party ID
 
@@ -24,9 +24,9 @@ With a **host**, the same passkeys work on the website and in the extension. Chr
 
 The ceremony runs on an extension page or on a page of the relying party's website.
 
-On an extension page, Chrome shows its own passkey prompt. Password managers that intercept WebAuthn requests on websites, such as 1Password, never see it. As of 2026-08, the prompt offered only Chrome's built-in password manager and Apple Passwords. In the side panel, it often does not appear at all, and the request hangs.
+On an extension page, Chrome shows its own passkey prompt, which website-intercepting password managers (such as 1Password) never see. As of 2026-08, extension pages offer only Chrome's password manager and Apple Passwords, and side-panel prompts often fail to appear and hang.
 
-On the website, the extension opens a page that runs the ceremony and sends the [PRF output](/concepts/passkeys-and-prf/) back with `postMessage`, so the password managers that intercept WebAuthn can answer. The host must serve that page, and the PRF output crosses a message channel, so both ends pin who they talk to. The extension accepts a message only from the website's origin, and only from the window it opened:
+On the relying party's website, the extension opens a tab that runs the ceremony and returns the [PRF output](/concepts/passkeys-and-prf/) via `postMessage`, letting password managers respond. Because the PRF output crosses a message channel, both sides must pin the other's origin. The extension accepts messages only from the website origin and the window it opened:
 
 ```ts
 const passkeyWindow = window.open("https://account.example.com/passkey");

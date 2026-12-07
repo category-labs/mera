@@ -3,7 +3,7 @@ title: Use mera with wagmi
 description: Connect a passkey account to a wagmi app.
 ---
 
-The [`mera`](/reference/mera/) connector turns a [passkey account](/concepts/passkey-accounts/) into a wagmi connection, so wagmi's actions and hooks sign with it as they do with a wallet app.
+The [`mera`](/reference/mera/) connector exposes a [passkey account](/concepts/passkey-accounts/) to wagmi so wagmi's actions and hooks sign with it like any wallet app.
 
 Prerequisites:
 
@@ -65,7 +65,7 @@ import { connect } from "@wagmi/core";
 await connect(config, { connector: passkey });
 ```
 
-With `immediate: true`, `connect` rejects at once with `UserRejectedRequestError` when this device holds no passkey, including when the passkey is on a phone; [Create passkey accounts](/recipes/create-passkey-accounts/#offer-one-button) shows the one-button flow built on it.
+With `immediate: true`, `connect` rejects immediately with `UserRejectedRequestError` when no passkey exists on this device (including when the passkey is on a phone); [Create passkey accounts](/recipes/create-passkey-accounts/#offer-one-button) shows the one-button pattern.
 
 ## Sign and send
 
@@ -89,15 +89,15 @@ const hash = await sendTransaction(config, {
 });
 ```
 
-After a page load, `reconnect`, which wagmi's React provider runs on mount, restores the account without a prompt.
+After a page reload, `reconnect` (which wagmi's React provider runs on mount) restores the account without a prompt.
 
 ## Sign without a prompt each time
 
-`mera({ rp, keepSessionOpen: true })` keeps the [signing session](/concepts/signing-sessions/#how-long-to-keep-a-session) that connecting opens, so signing after a connect shows no prompt and only the first signature after a page load asks for the passkey. The derived key stays in memory until `disconnect` or a page unload.
+`mera({ rp, keepSessionOpen: true })` keeps the [signing session](/concepts/signing-sessions/#how-long-to-keep-a-session) open after `connect`. Later signatures show no prompt, and only the first signature after a page reload prompts. The key stays in memory until `disconnect` or page unload.
 
 ## Handle a dismissed prompt
 
-A dismissed or timed-out prompt rejects with viem's `UserRejectedRequestError`, the error a wallet app gives when the person declines. Other failures reject with a [`MeraError`](/reference/errors/#meraerror), such as [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable) for an authenticator without PRF:
+A dismissed or timed-out prompt rejects with viem's `UserRejectedRequestError`. On `connect`, other ceremony failures reject directly with a [`MeraError`](/reference/errors/#meraerror), such as [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable) (signing actions wrap it in a viem error; use `error.walk` there):
 
 ```ts
 import type { mera } from "@category-labs/mera/wagmi";

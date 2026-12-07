@@ -33,7 +33,7 @@ if (typeof globalThis.crypto?.getRandomValues !== "function") {
 }
 ```
 
-Load the polyfill before any code that imports mera:
+Save the polyfill (for example as `src/polyfills.ts`) and import it before any code that imports mera:
 
 ```ts
 // @filename: src/polyfills.ts

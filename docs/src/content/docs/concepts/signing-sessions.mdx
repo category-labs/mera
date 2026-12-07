@@ -14,23 +14,21 @@ Two constructors exist, one per [signature scheme](/concepts/entropy-keys-and-ac
 
 ## Independent of passkeys
 
-A session's input is a raw private key, derived from PRF output, decrypted from a vault, or imported from elsewhere.
-
-A session uses an in-memory private key and doesn't contact an authenticator.
+A signing session takes a raw private key (derived from PRF output, decrypted from a vault, or imported) and signs in memory without contacting an authenticator.
 
 ## The lifecycle
 
-Construction copies the key into a session-owned snapshot. Ending the session zeroes that copy and is permanent. An ended session throws on signing, and new signatures require a new session.
+Creating a session copies the key into an internal buffer. Calling `end()` zeroes that copy permanently; later signing calls throw, and signing again requires a new session.
 
-Sessions also support `using` declarations: disposal calls `end()` when the scope exits, so a session can be bound to a block instead of a manual call. Support depends on the JavaScript runtime.
+Sessions also implement `Symbol.dispose`, so a `using` declaration calls `end()` automatically when the block exits (where supported by the JavaScript runtime).
 
 <SessionLifecycle />
 
 ## How long to keep a session
 
-After `end()`, the next signature needs fresh key material, and both sources (reproducing a derived key, decrypting a vault) start with a ceremony and its prompt. Session lifetime is a trade-off between that prompt and the open window.
+After `end()`, signing again requires fresh key material from a new passkey ceremony and prompt. Session lifetime trades prompt frequency against how long the key stays in memory.
 
-An app that signs frequently may keep the session for a burst of work and end it when the burst finishes. Apps that sign occasionally are better served by holding no session at all: create one just to read the public key, end it, zero the private key, and identify the account by its address. The next signature then starts with a fresh ceremony.
+Apps that sign repeatedly can keep a session open for a burst of activity and end it afterward. Apps that sign rarely can create a session just to read the public key, end it, zero the private key, identify the account by address, and run a fresh ceremony when signing.
 
 ## See also
 

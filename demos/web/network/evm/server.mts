@@ -15,6 +15,7 @@
 // one.
 import { spawn } from "node:child_process";
 import http from "node:http";
+import { setTimeout as delay } from "node:timers/promises";
 import { DEMO_STOCK_CREATION_BYTECODE } from "./demoStock.mts";
 
 const PORT = Number(process.env.PORT ?? 8545);
@@ -127,6 +128,23 @@ async function anvilQuantity(
   return BigInt(result);
 }
 
+const toHexQuantity = (value: bigint): string => `0x${value.toString(16)}`;
+
+async function poll<T>(
+  attempt: () => Promise<T | undefined>,
+  timeoutMessage: string
+): Promise<T> {
+  for (let count = 0; count < 100; count += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: polling; each probe follows the previous attempt and a 100 ms pause.
+    const value = await attempt();
+    if (value !== undefined) {
+      return value;
+    }
+    await delay(100);
+  }
+  throw new Error(timeoutMessage);
+}
+
 // Raises `address`'s balance to current + TOP_UP_WEI when it sits below the
 // threshold, and is a no-op otherwise, so callers can invoke it
 // idempotently. Adding to the current balance (anvil_setBalance is absolute)
@@ -135,14 +153,11 @@ async function anvilQuantity(
 async function fundAccount(address: string): Promise<string> {
   const balance = await anvilQuantity("eth_getBalance", [address, "latest"]);
   if (balance < MIN_BALANCE_WEI) {
-    const funded = balance + TOP_UP_WEI;
-    await anvilRequest("anvil_setBalance", [
-      address,
-      `0x${funded.toString(16)}`,
-    ]);
-    return `0x${funded.toString(16)}`;
+    const funded = toHexQuantity(balance + TOP_UP_WEI);
+    await anvilRequest("anvil_setBalance", [address, funded]);
+    return funded;
   }
-  return `0x${balance.toString(16)}`;
+  return toHexQuantity(balance);
 }
 
 // The demo's stock market, deployed fresh on every boot because anvil's
@@ -166,22 +181,19 @@ async function deployMarket(): Promise<string> {
   ]);
   // The deploy mines in the next interval block, up to a second after the
   // send, so poll for the receipt instead of reading it once.
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    // biome-ignore lint/performance/noAwaitInLoops: polling; each receipt read follows the previous read and a 100 ms pause.
+  const address = await poll(async () => {
     const receipt = (await anvilRequest("eth_getTransactionReceipt", [
       hash,
     ])) as { contractAddress?: unknown } | null;
-    const address = receipt?.contractAddress;
-    if (typeof address === "string") {
-      await anvilRequest("anvil_setBalance", [
-        address,
-        `0x${MARKET_LIQUIDITY_WEI.toString(16)}`,
-      ]);
-      return address;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error("the deploy receipt reports no contract address");
+    return typeof receipt?.contractAddress === "string"
+      ? receipt.contractAddress
+      : undefined;
+  }, "the deploy receipt reports no contract address");
+  await anvilRequest("anvil_setBalance", [
+    address,
+    toHexQuantity(MARKET_LIQUIDITY_WEI),
+  ]);
+  return address;
 }
 
 // Permissive CORS on every response, since the demo calls the network
@@ -351,28 +363,20 @@ async function handle(
 
 // Serve only once anvil answers, so the platform's routing never sees a
 // listening guard with a dead node behind it during boot.
-for (let attempt = 0; ; attempt += 1) {
-  try {
-    // biome-ignore lint/performance/noAwaitInLoops: polling; each readiness probe follows the previous failure and a 100 ms pause.
-    await anvilRequest("eth_chainId", []);
-    break;
-  } catch {
-    if (attempt >= 100) {
-      console.error("anvil did not become ready");
-      process.exit(1);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-
 try {
+  await poll(async () => {
+    try {
+      await anvilRequest("eth_chainId", []);
+      return true;
+    } catch {}
+  }, "anvil did not become ready");
   marketAddress = await deployMarket();
 } catch (error) {
   // Exit rather than serve without a market; the platform restarts the
   // container, matching the recovery path for a dead anvil. Killing anvil
   // matters for local runs, where it would otherwise outlive the guard and
   // keep its port.
-  console.error(`market deploy failed: ${String(error)}`);
+  console.error(`startup failed: ${String(error)}`);
   anvil.kill("SIGTERM");
   process.exit(1);
 }

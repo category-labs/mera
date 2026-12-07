@@ -21,13 +21,14 @@ import type {
   TradeDraft,
 } from "@category-labs/mera-demo-shared/market";
 import {
+  clearedDraft,
+  fundAndReadPortfolio,
+  INITIAL_DRAFT,
   LOW_CASH_WEI,
   placeOrder,
   priceAt,
-  readPortfolio,
 } from "@category-labs/mera-demo-shared/market";
 import type { EvmContext } from "@category-labs/mera-demo-shared/network";
-import { fundAccount } from "@category-labs/mera-demo-shared/network";
 import { RecoveryPhrase } from "@category-labs/mera-demo-shared/RecoveryPhrase";
 import { StockOverview } from "@category-labs/mera-demo-shared/StockOverview";
 import { TradeForm } from "@category-labs/mera-demo-shared/TradeForm";
@@ -42,12 +43,6 @@ type TradingCardProps = {
   account: AccountState;
   onAccountChange: (next: AccountState) => void;
 };
-
-const clearedDraft = (draft: TradeDraft): TradeDraft => ({
-  kind: "amount",
-  side: draft.side,
-  text: "",
-});
 
 /**
  * The trading surface. The stock renders for everyone; the area below it
@@ -71,11 +66,7 @@ function TradingCard({
   );
   const [connectMode, setConnectMode] = useState<AccountMode>("passkey");
   const [connecting, setConnecting] = useState(false);
-  const [draft, setDraft] = useState<TradeDraft>({
-    kind: "amount",
-    side: "buy",
-    text: "",
-  });
+  const [draft, setDraft] = useState<TradeDraft>(INITIAL_DRAFT);
   const [fill, setFill] = useState<Fill | null>(null);
   const [tradeError, setTradeError] = useState<string | null>(null);
   // Revealed by a fresh passkey ceremony and never persisted.
@@ -100,14 +91,10 @@ function TradingCard({
   }
 
   async function openAccount(wallet: ConnectedWallet): Promise<void> {
-    // Fund and read the account first, so the connect panel gives way to
-    // settled balances.
     if (evm !== null) {
-      try {
-        await fundAccount(evm, wallet.address);
-        adopt(wallet.address, await readPortfolio(evm, wallet.address));
-      } catch {
-        // Show the account anyway; the balance reads report the failure.
+      const portfolio = await fundAndReadPortfolio(evm, wallet.address);
+      if (portfolio !== null) {
+        adopt(wallet.address, portfolio);
       }
     }
     switchAccount({ status: "unlocked", wallet });

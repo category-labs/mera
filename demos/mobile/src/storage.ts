@@ -3,6 +3,10 @@ import type {
   getPasskeyPrfOutput,
   PasskeyCredentialMetadata,
 } from "@category-labs/mera";
+import {
+  isCredentialMetadata,
+  mergeKnownCredential,
+} from "@category-labs/mera-demo-shared/account";
 import type { CostBasisStore } from "@category-labs/mera-demo-shared/position";
 import { base64urlnopad } from "@scure/base";
 import type { SecureStoreOptions } from "expo-secure-store";
@@ -114,24 +118,8 @@ async function clearStoredAccount(): Promise<void> {
  */
 function loadKnownCredential(): PasskeyCredentialMetadata | undefined {
   try {
-    const { credentialId, transports } = (JSON.parse(
-      getItem(CREDENTIAL_KEY) ?? "null"
-    ) ?? {}) as Record<string, unknown>;
-    if (
-      typeof credentialId !== "string" ||
-      credentialId.length === 0 ||
-      (transports !== undefined &&
-        !(
-          Array.isArray(transports) &&
-          transports.every((transport) => typeof transport === "string")
-        ))
-    ) {
-      return undefined;
-    }
-    return {
-      credentialId,
-      transports: transports as PasskeyCredentialMetadata["transports"],
-    };
+    const value: unknown = JSON.parse(getItem(CREDENTIAL_KEY) ?? "null");
+    return isCredentialMetadata(value) ? value : undefined;
   } catch {
     return undefined;
   }
@@ -143,13 +131,7 @@ function loadKnownCredential(): PasskeyCredentialMetadata | undefined {
  */
 function saveKnownCredential(credential: PasskeyCredentialMetadata): void {
   try {
-    const existing = loadKnownCredential();
-    const merged: PasskeyCredentialMetadata =
-      existing !== undefined &&
-      existing.credentialId === credential.credentialId &&
-      credential.transports === undefined
-        ? existing
-        : credential;
+    const merged = mergeKnownCredential(loadKnownCredential(), credential);
     setItem(CREDENTIAL_KEY, JSON.stringify(merged), UNGATED);
   } catch {
     // A failed write leaves the credential unremembered.

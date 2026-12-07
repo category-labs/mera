@@ -1,4 +1,3 @@
-import type { EvmAddress } from "@category-labs/mera";
 import { AccountHoldings } from "@category-labs/mera-demo-shared/AccountHoldings";
 import type {
   AccountState,
@@ -20,17 +19,17 @@ import { useNow, usePosition } from "@category-labs/mera-demo-shared/hooks";
 import type {
   Fill,
   Order,
-  Portfolio,
   TradeDraft,
 } from "@category-labs/mera-demo-shared/market";
 import {
+  clearedDraft,
+  fundAndReadPortfolio,
+  INITIAL_DRAFT,
   LOW_CASH_WEI,
   placeOrder,
   priceAt,
-  readPortfolio,
 } from "@category-labs/mera-demo-shared/market";
 import type { EvmContext } from "@category-labs/mera-demo-shared/network";
-import { fundAccount } from "@category-labs/mera-demo-shared/network";
 import type { PasskeyPrf } from "@category-labs/mera-demo-shared/passkey";
 import { RecoveryPhrase } from "@category-labs/mera-demo-shared/RecoveryPhrase";
 import { StockOverview } from "@category-labs/mera-demo-shared/StockOverview";
@@ -56,12 +55,6 @@ type Pending =
   | "opening:signin"
   | "recovery";
 
-const clearedDraft = (draft: TradeDraft): TradeDraft => ({
-  kind: "amount",
-  side: draft.side,
-  text: "",
-});
-
 const cachedAccount = (wallet: ConnectedWallet): CachedAccount => ({
   mode: "passkey",
   address: wallet.address,
@@ -72,19 +65,6 @@ function requestConnectPrf(action: "create" | "signin"): Promise<PasskeyPrf> {
   return action === "create"
     ? requestPrf("create", loadKnownCredential())
     : requestPrf("get");
-}
-
-// Null when funding or the read fails; the balance reads report the failure.
-async function fundAndReadPortfolio(
-  evm: EvmContext,
-  address: EvmAddress
-): Promise<Portfolio | null> {
-  try {
-    await fundAccount(evm, address);
-    return await readPortfolio(evm, address);
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -107,11 +87,7 @@ function TradingPanel({
     accountAddress(account),
     costBasisStorage
   );
-  const [draft, setDraft] = useState<TradeDraft>({
-    kind: "amount",
-    side: "buy",
-    text: "",
-  });
+  const [draft, setDraft] = useState<TradeDraft>(INITIAL_DRAFT);
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fill, setFill] = useState<Fill | null>(null);

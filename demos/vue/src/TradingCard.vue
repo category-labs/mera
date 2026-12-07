@@ -20,13 +20,14 @@
     TradeDraft,
   } from "@category-labs/mera-demo-shared/market";
   import {
+    clearedDraft,
+    fundAndReadPortfolio,
+    INITIAL_DRAFT,
     LOW_CASH_WEI,
     placeOrder,
     priceAt,
-    readPortfolio,
   } from "@category-labs/mera-demo-shared/market";
   import type { EvmContext } from "@category-labs/mera-demo-shared/network";
-  import { fundAccount } from "@category-labs/mera-demo-shared/network";
   import { CASH_SYMBOL } from "@category-labs/mera-demo-shared/ui";
   import { computed, ref, shallowRef } from "vue";
   import AccountHoldings from "./AccountHoldings.vue";
@@ -58,11 +59,7 @@
   );
   const connectMode = ref<AccountMode>("passkey");
   const connecting = ref(false);
-  const draft = shallowRef<TradeDraft>({
-    kind: "amount",
-    side: "buy",
-    text: "",
-  });
+  const draft = shallowRef<TradeDraft>(INITIAL_DRAFT);
   const fill = shallowRef<Fill | null>(null);
   const tradeError = ref<string | null>(null);
   // Revealed by a fresh passkey ceremony and never persisted. While shown, it
@@ -75,14 +72,10 @@
     connecting.value = busy;
   }
 
-  function clearDraft(): void {
-    draft.value = { kind: "amount", side: draft.value.side, text: "" };
-  }
-
   // Switches to `next` and drops everything scoped to the previous account.
   function switchAccount(next: AccountState): void {
     account.value = next;
-    clearDraft();
+    draft.value = clearedDraft(draft.value);
     fill.value = null;
     tradeError.value = null;
     backupError.value = null;
@@ -96,14 +89,10 @@
   }
 
   async function openAccount(wallet: ConnectedWallet): Promise<void> {
-    // Fund and read the account first, so the connect panel gives way to
-    // settled balances.
     if (evm !== null) {
-      try {
-        await fundAccount(evm, wallet.address);
-        adopt(wallet.address, await readPortfolio(evm, wallet.address));
-      } catch {
-        // Show the account anyway; the balance reads report the failure.
+      const portfolio = await fundAndReadPortfolio(evm, wallet.address);
+      if (portfolio !== null) {
+        adopt(wallet.address, portfolio);
       }
     }
     switchAccount({ status: "unlocked", wallet });
@@ -146,7 +135,7 @@
         });
       });
       fill.value = filled;
-      clearDraft();
+      draft.value = clearedDraft(draft.value);
     } catch (caught) {
       tradeError.value = describeError(caught);
     }

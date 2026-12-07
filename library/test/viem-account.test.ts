@@ -1,6 +1,6 @@
 import { hexToBytes } from "@noble/hashes/utils.js";
 import { expect, test } from "@playwright/test";
-import type { TransactionSerialized } from "viem";
+import type { TransactionSerializable, TransactionSerialized } from "viem";
 import {
   parseTransaction,
   recoverAddress,
@@ -94,6 +94,45 @@ test("signTransaction signs a legacy transaction via the EIP-155 `v` path", asyn
   expect(await recoverTransactionAddress({ serializedTransaction })).toBe(
     ADDRESS_ONE
   );
+});
+
+test("signTransaction strips existing signature fields when re-signing a parsed transaction", async () => {
+  const { account } = createAccount();
+  const transactions: TransactionSerializable[] = [
+    {
+      chainId: 1,
+      type: "eip1559",
+      nonce: 0,
+      gas: 21_000n,
+      maxFeePerGas: 30_000_000_000n,
+      maxPriorityFeePerGas: 1_000_000_000n,
+      to: RECIPIENT,
+      value: 1_000_000n,
+    },
+    {
+      chainId: 1,
+      nonce: 0,
+      gas: 21_000n,
+      gasPrice: 30_000_000_000n,
+      to: RECIPIENT,
+      value: 1_000_000n,
+    },
+  ];
+
+  for (const transaction of transactions) {
+    const signed = (await account.signTransaction(
+      transaction
+    )) as TransactionSerialized;
+    const parsed = parseTransaction(signed);
+    const resigned = (await account.signTransaction(
+      parsed
+    )) as TransactionSerialized;
+
+    expect(resigned).toBe(signed);
+    expect(
+      await recoverTransactionAddress({ serializedTransaction: resigned })
+    ).toBe(ADDRESS_ONE);
+  }
 });
 
 test("signTransaction honors a custom serializer", async () => {

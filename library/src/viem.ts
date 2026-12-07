@@ -84,12 +84,21 @@ function toViemAccount(
       transaction,
       { serializer = serializeTransaction } = {}
     ) {
-      // EIP-4844 transactions sign the payload without sidecars; serializing
-      // the full transaction below reattaches them.
+      // Drop any signature fields already on the transaction (e.g. from
+      // parseTransaction) so serializer hashes the unsigned payload. EIP-4844
+      // transactions also sign without sidecars; serializing the full
+      // transaction below reattaches them.
+      const unsignedTransaction = {
+        ...transaction,
+        r: undefined,
+        s: undefined,
+        v: undefined,
+        yParity: undefined,
+      } as typeof transaction;
       const signableTransaction =
-        transaction.type === "eip4844"
-          ? { ...transaction, sidecars: false as const }
-          : transaction;
+        unsignedTransaction.type === "eip4844"
+          ? { ...unsignedTransaction, sidecars: false as const }
+          : unsignedTransaction;
       const signature = signHash(
         keccak256(await serializer(signableTransaction))
       );

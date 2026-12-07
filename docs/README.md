@@ -10,7 +10,7 @@ npm run build -w docs    # static site in docs/dist/
 npm run preview -w docs  # serve the built site
 ```
 
-`npm run build:site` builds the library, both embedded demos, and the documentation site in deployment order.
+`npm run build:site` builds the library, the web and PRF demos, and the documentation site in deployment order.
 
 Pages live in `src/content/docs/` as Markdown/MDX. Twoslash checks every TypeScript and TSX block and adds type and JSDoc details on hover. Hidden setup before `// ---cut---` keeps each short example valid on its own.
 

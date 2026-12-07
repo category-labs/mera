@@ -5,29 +5,15 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTwoslasher } from "@ec-ts/twoslash";
 import ts from "typescript";
+import { loadTwoslashConfig } from "./twoslash-config.mjs";
 
-const docsDirectory = dirname(dirname(fileURLToPath(import.meta.url)));
-const contentDirectory = join(docsDirectory, "src/content/docs");
-const tsConfigPath = join(docsDirectory, "tsconfig.twoslash.json");
-
-const configFile = ts.readConfigFile(tsConfigPath, ts.sys.readFile);
-if (configFile.error !== undefined) {
-  throw new Error(formatDiagnostic(configFile.error));
-}
-
-const parsedConfig = ts.parseJsonConfigFileContent(
-  configFile.config,
-  ts.sys,
-  docsDirectory,
-  undefined,
-  tsConfigPath
+const { compilerOptions, docsDirectory } = loadTwoslashConfig(
+  dirname(dirname(fileURLToPath(import.meta.url)))
 );
-if (parsedConfig.errors.length > 0) {
-  throw new Error(parsedConfig.errors.map(formatDiagnostic).join("\n"));
-}
+const contentDirectory = join(docsDirectory, "src/content/docs");
 
 const twoslasher = createTwoslasher({
-  compilerOptions: parsedConfig.options,
+  compilerOptions,
   shouldGetHoverInfo: () => false,
   tsModule: ts,
   vfsRoot: docsDirectory,
@@ -69,9 +55,4 @@ for (const { path, source } of contentFiles) {
 
 if (failures.length > 0) {
   throw new Error(`TypeScript code blocks failed:\n\n${failures.join("\n\n")}`);
-}
-
-/** @param {ts.Diagnostic} diagnostic */
-function formatDiagnostic(diagnostic) {
-  return ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
 }

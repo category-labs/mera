@@ -23,11 +23,16 @@ const phrase =
   "legal winner thank year wave sausage worth useful legal winner thank yellow";
 const secret = new TextEncoder().encode(phrase);
 
-const vault = await createSecretVaultWithNewPasskey({
-  rp: { id: rpId, name: "Example" },
-  user: { name: "account@example.com", displayName: "Example account" },
-  secret,
-});
+let vault;
+try {
+  vault = await createSecretVaultWithNewPasskey({
+    rp: { id: rpId, name: "Example" },
+    user: { name: "account@example.com", displayName: "Example account" },
+    secret,
+  });
+} finally {
+  secret.fill(0);
+}
 localStorage.setItem("app.vault", JSON.stringify(vault));
 ```
 
@@ -52,7 +57,11 @@ async function unlockPhrase(): Promise<string> {
 
   const vault = parseSecretVault(raw);
   const secret = await decryptSecretVaultWithPasskey({ rpId, vault });
-  return new TextDecoder().decode(secret);
+  try {
+    return new TextDecoder().decode(secret);
+  } finally {
+    secret.fill(0);
+  }
 }
 ```
 

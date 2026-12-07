@@ -14,7 +14,10 @@ The repository requires Node.js 26 or newer and npm 12. Install every workspace 
 
 ```sh
 npm ci
+npx playwright install chromium
 ```
+
+`npx playwright install chromium` is needed once per machine for the browser tests in `npm test` and `npm run test:demos`.
 
 Run the checks relevant to the change:
 
@@ -38,7 +41,7 @@ npm run dev -w demos/web
 npm run dev -w demos/vue
 ```
 
-Build the production site, including the web demo and the PRF model it embeds:
+Build the production site, including the embedded web demo and the standalone PRF model:
 
 ```sh
 npm run build:site

@@ -13,7 +13,10 @@ export default defineConfig({
   fullyParallel: true,
   use: { trace: "retain-on-failure" },
   projects: [
-    { name: "unit", testMatch: ["market.spec.ts", "position.spec.ts"] },
+    {
+      name: "unit",
+      testMatch: ["market.spec.ts", "position.spec.ts", "ui.spec.ts"],
+    },
     ...demos.map(({ name, port }) => ({
       name,
       testMatch: "trading.spec.ts",

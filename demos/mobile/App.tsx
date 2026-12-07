@@ -1,14 +1,14 @@
+import { accountAddress } from "@category-labs/mera-demo-shared/account";
 import { useEvmContext } from "@category-labs/mera-demo-shared/hooks";
 import { DEMO_RPC_URL } from "@category-labs/mera-demo-shared/network";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AccountChip } from "./src/AccountChip";
-import type { AccountState } from "./src/account";
-import { accountAddress } from "./src/account";
 import { loadStoredAccount } from "./src/storage";
 import { TradingScreen } from "./src/TradingScreen";
 import { palette } from "./src/theme";
+import type { AccountState } from "./src/wallet";
 
 export default function App() {
   const { evm, evmError } = useEvmContext(DEMO_RPC_URL);

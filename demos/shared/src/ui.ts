@@ -1,5 +1,5 @@
 import type { Fill } from "./market";
-import { TICKER } from "./market";
+import { CENT_WEI, TICKER } from "./market";
 
 /** The demo's currency name; every balance is play money. */
 const CASH_SYMBOL = "DEMOCASH";
@@ -9,7 +9,7 @@ const CASH_SYMBOL = "DEMOCASH";
  * Fractions of a cent are floored away; negative amounts keep their sign.
  */
 function formatCash(wei: bigint): string {
-  const cents = Number(wei / 10n ** 16n);
+  const cents = Number(wei / CENT_WEI);
   return (cents / 100).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,

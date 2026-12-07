@@ -1,24 +1,23 @@
+import { accountAddress } from "@category-labs/mera-demo-shared/account";
 import { useNow, usePosition } from "@category-labs/mera-demo-shared/hooks";
 import type {
   Fill,
   Order,
-  Portfolio,
   TradeDraft,
 } from "@category-labs/mera-demo-shared/market";
 import {
+  clearedDraft,
+  fundAndReadPortfolio,
+  INITIAL_DRAFT,
   LOW_CASH_WEI,
   placeOrder,
   priceAt,
-  readPortfolio,
 } from "@category-labs/mera-demo-shared/market";
 import type { EvmContext } from "@category-labs/mera-demo-shared/network";
-import { fundAccount } from "@category-labs/mera-demo-shared/network";
 import { CASH_SYMBOL } from "@category-labs/mera-demo-shared/ui";
 import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
 import { AppState, StyleSheet, Text, View } from "react-native";
-import type { AccountState } from "./account";
-import { accountAddress } from "./account";
 import { Button, LinkButton } from "./Button";
 import { Holdings } from "./Holdings";
 import { RecoveryPhrase } from "./RecoveryPhrase";
@@ -26,7 +25,7 @@ import { StockOverview } from "./StockOverview";
 import { clearStoredAccount, storedCostBasis } from "./storage";
 import { TradeForm } from "./TradeForm";
 import { palette, text } from "./theme";
-import type { Wallet } from "./wallet";
+import type { AccountState, Wallet } from "./wallet";
 import {
   createAccount,
   describeError,
@@ -48,12 +47,6 @@ type TradingScreenProps = {
   evmError: string | null;
   onAccountChange: (next: AccountState) => void;
 };
-
-const clearedDraft = (draft: TradeDraft): TradeDraft => ({
-  kind: "amount",
-  side: draft.side,
-  text: "",
-});
 
 type AccountLinksProps = {
   lowCash: boolean;
@@ -148,11 +141,7 @@ function TradingScreen({
     accountAddress(account),
     storedCostBasis
   );
-  const [draft, setDraft] = useState<TradeDraft>({
-    kind: "amount",
-    side: "buy",
-    text: "",
-  });
+  const [draft, setDraft] = useState<TradeDraft>(INITIAL_DRAFT);
   const [pending, setPending] = useState<Pending | null>(null);
   const [fill, setFill] = useState<Fill | null>(null);
   const [tradeError, setTradeError] = useState<string | null>(null);
@@ -197,20 +186,12 @@ function TradingScreen({
     try {
       const wallet =
         action === "create" ? await createAccount() : await signIn();
-      // Fund and read the account first, so the connect buttons give way to
-      // settled balances.
       setPending(`opening:${action}`);
-      let portfolio: Portfolio | null = null;
       if (evm !== null) {
-        try {
-          await fundAccount(evm, wallet.address);
-          portfolio = await readPortfolio(evm, wallet.address);
-        } catch {
-          // Show the account anyway; the balance reads report the failure.
+        const portfolio = await fundAndReadPortfolio(evm, wallet.address);
+        if (portfolio !== null) {
+          adopt(wallet.address, portfolio);
         }
-      }
-      if (portfolio !== null) {
-        adopt(wallet.address, portfolio);
       }
       switchAccount({ status: "unlocked", wallet });
     } catch (caught) {

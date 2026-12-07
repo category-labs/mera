@@ -1,3 +1,4 @@
+import type { EvmAddress } from "@category-labs/mera";
 import {
   createPasskeyWithPrfOutput,
   getPasskeyPrfOutput,
@@ -22,6 +23,15 @@ import {
 } from "./storage";
 
 type Wallet = EvmAccount & { credentialId: string };
+
+/**
+ * The screen's account. `locked` carries the stored metadata: the portfolio
+ * renders from the address, and the first trade unlocks the signing key.
+ */
+type AccountState =
+  | { status: "none" }
+  | { status: "locked"; address: EvmAddress; credentialId: string }
+  | { status: "unlocked"; wallet: Wallet };
 
 async function createAccount(): Promise<Wallet> {
   const known = loadKnownCredential();
@@ -145,7 +155,7 @@ function describePasskeyFailure(cause: unknown): string {
   }
 }
 
-export type { Wallet };
+export type { AccountState, Wallet };
 export {
   createAccount,
   describeError,

@@ -1,4 +1,4 @@
-import { priceAt } from "./market";
+import { CENT_WEI, priceAt } from "./market";
 
 const CHART_WINDOW_SECONDS = 1800;
 const SAMPLE_SECONDS = 5;
@@ -71,7 +71,7 @@ function chartGeometry(now: number): ChartGeometry {
     }
   }
   // Cents as floats are exact enough for pixel math.
-  const toCents = (wei: bigint) => Number(wei / 10n ** 16n);
+  const toCents = (wei: bigint) => Number(wei / CENT_WEI);
   const [minC, maxC] = [toCents(min), toCents(max)];
   const span = Math.max(maxC - minC, 1);
   const x = (t: number) =>
@@ -93,5 +93,4 @@ function chartGeometry(now: number): ChartGeometry {
   };
 }
 
-export type { ChartGeometry };
 export { CHART_HEIGHT, CHART_WIDTH, chartGeometry };

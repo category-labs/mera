@@ -29,7 +29,12 @@ type CachedAccount = {
 const STORAGE_KEY = "mera.demo.account";
 const CREDENTIAL_KEY = "mera.demo.credential";
 
-function accountAddress(account: AccountState): EvmAddress | null {
+type AccountWithAddress =
+  | { status: "none" }
+  | { status: "locked"; address: EvmAddress }
+  | { status: "unlocked"; wallet: { address: EvmAddress } };
+
+function accountAddress(account: AccountWithAddress): EvmAddress | null {
   switch (account.status) {
     case "none":
       return null;
@@ -79,10 +84,25 @@ function loadKnownCredential(): PasskeyCredentialMetadata | undefined {
     const value: unknown = JSON.parse(
       localStorage.getItem(CREDENTIAL_KEY) ?? "null"
     );
-    return isCredential(value) ? value : undefined;
+    return isCredentialMetadata(value) ? value : undefined;
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Preserves stored transports when a sign-in returns the same credential ID
+ * without them.
+ */
+function mergeKnownCredential(
+  existing: PasskeyCredentialMetadata | undefined,
+  next: PasskeyCredentialMetadata
+): PasskeyCredentialMetadata {
+  return existing !== undefined &&
+    existing.credentialId === next.credentialId &&
+    next.transports === undefined
+    ? existing
+    : next;
 }
 
 /**
@@ -91,13 +111,7 @@ function loadKnownCredential(): PasskeyCredentialMetadata | undefined {
  */
 function saveKnownCredential(credential: PasskeyCredentialMetadata): void {
   try {
-    const existing = loadKnownCredential();
-    const merged: PasskeyCredentialMetadata =
-      existing !== undefined &&
-      existing.credentialId === credential.credentialId &&
-      credential.transports === undefined
-        ? existing
-        : credential;
+    const merged = mergeKnownCredential(loadKnownCredential(), credential);
     localStorage.setItem(CREDENTIAL_KEY, JSON.stringify(merged));
   } catch {
     // Unavailable storage leaves the credential unremembered.
@@ -105,21 +119,27 @@ function saveKnownCredential(credential: PasskeyCredentialMetadata): void {
 }
 
 function isCachedAccount(value: unknown): value is CachedAccount {
-  const { mode, address, credential } = (value ?? {}) as Record<
-    string,
-    unknown
-  >;
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const { mode, address, credential } = value as Record<string, unknown>;
   return (
     typeof address === "string" &&
     isAddress(address, { strict: false }) &&
     // Passkey mode needs the credential: an unpinned reveal offers every
     // passkey and can show another account's phrase.
-    (mode === "vault" || (mode === "passkey" && isCredential(credential)))
+    (mode === "vault" ||
+      (mode === "passkey" && isCredentialMetadata(credential)))
   );
 }
 
-function isCredential(value: unknown): value is PasskeyCredentialMetadata {
-  const { credentialId, transports } = (value ?? {}) as Record<string, unknown>;
+function isCredentialMetadata(
+  value: unknown
+): value is PasskeyCredentialMetadata {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const { credentialId, transports } = value as Record<string, unknown>;
   return (
     typeof credentialId === "string" &&
     credentialId.length > 0 &&
@@ -133,8 +153,10 @@ export type { AccountState, CachedAccount };
 export {
   accountAddress,
   clearCachedAccount,
+  isCredentialMetadata,
   loadCachedAccount,
   loadKnownCredential,
+  mergeKnownCredential,
   saveCachedAccount,
   saveKnownCredential,
 };

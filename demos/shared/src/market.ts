@@ -12,7 +12,7 @@ import {
   parseEventLogs,
 } from "viem";
 import type { EvmContext } from "./network";
-import { demoChain } from "./network";
+import { demoChain, fundAccount } from "./network";
 
 const COMPANY_NAME = "Nad Computer Company";
 const TICKER = "NAD";
@@ -105,6 +105,23 @@ async function readPortfolio(
     }),
   ]);
   return { cash, shares };
+}
+
+/**
+ * Funds `address` and reads its resulting portfolio so a connect flow can show
+ * settled balances immediately. Returns null when either call fails; the
+ * regular balance poll surfaces the error.
+ */
+async function fundAndReadPortfolio(
+  evm: EvmContext,
+  address: EvmAddress
+): Promise<Portfolio | null> {
+  try {
+    await fundAccount(evm, address);
+    return await readPortfolio(evm, address);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -204,6 +221,12 @@ const CENT_WEI = 10n ** 16n;
 const LOW_CASH_WEI = 100n * UNIT;
 // A plain positive decimal with at most 18 fraction digits, the cash precision.
 const CASH_AMOUNT = /^(?:\d+(?:\.\d{0,18})?|\.\d{1,18})$/u;
+
+const INITIAL_DRAFT: TradeDraft = { kind: "amount", side: "buy", text: "" };
+
+function clearedDraft(draft: TradeDraft): TradeDraft {
+  return { kind: "amount", side: draft.side, text: "" };
+}
 
 /** The order a draft places; null while its text is not a positive amount. */
 function draftOrder(draft: TradeDraft): Order | null {
@@ -312,9 +335,13 @@ function orderShares({
 
 export type { Fill, Order, Portfolio, Side, TradeDraft };
 export {
+  CENT_WEI,
   COMPANY_NAME,
+  clearedDraft,
   coversTrade,
   draftOrder,
+  fundAndReadPortfolio,
+  INITIAL_DRAFT,
   LOW_CASH_WEI,
   maxDraft,
   orderShares,

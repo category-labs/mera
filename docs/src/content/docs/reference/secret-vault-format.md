@@ -26,29 +26,29 @@ Always `1`. [parseSecretVault](/reference/parse-secret-vault/) rejects anything 
 
 ### credential.credentialId
 
-The passkey credential that unlocks this vault, as canonical unpadded [base64url](https://datatracker.ietf.org/doc/html/rfc4648#section-5). Stored so the unlock [assertion](/concepts/passkeys-and-prf/#ceremonies-and-prompts) can pin itself to the right passkey.
+Credential ID of the passkey that unlocks the vault, as canonical unpadded [base64url](https://datatracker.ietf.org/doc/html/rfc4648#section-5). Used to restrict the unlock [assertion](/concepts/passkeys-and-prf/#ceremonies-and-prompts) to that passkey.
 
 ### credential.transports
 
-Authenticator transports reported by the browser when the passkey was created. Optional; when present, they help the browser route the unlock assertion (to a security key, to a phone) without guessing.
+Optional authenticator transports reported at passkey creation. When present, they hint to the browser how to reach the authenticator (such as a security key or phone).
 
 ### prfSalt
 
-The PRF salt for this secret, 32 bytes as canonical unpadded base64url. The vault functions generate a fresh random salt per vault. Storing it lets a later ceremony reproduce the exact PRF output that keyed the encryption. The salt is not secret: without the passkey it yields nothing, because the PRF lives in the authenticator.
+Random 32-byte PRF salt generated for this vault, as canonical unpadded base64url. Storing it lets a later assertion reproduce the same PRF output. The salt is not secret; reproducing the output still requires the passkey.
 
 ### nonce
 
-The 12-byte [AES-GCM](/concepts/secret-vaults/#how-a-vault-works) nonce, base64url. Generated internally for each encryption.
+The 12-byte [AES-GCM](/concepts/secret-vaults/#how-a-vault-works) nonce, as canonical unpadded base64url. Generated internally for each encryption.
 
 ### ciphertext
 
-The AES-GCM ciphertext with its 16-byte authentication tag appended, base64url. Decryption checks the tag to detect tampering. The plaintext is the secret exactly as it was passed in.
+The AES-GCM ciphertext with its 16-byte authentication tag appended, as canonical unpadded base64url. Decryption checks the tag to detect tampering. The plaintext is the raw secret bytes.
 
-## What is deliberately absent
+## Fields not stored
 
 The encryption key and the PRF output are never stored. The rpId is also absent; the unlock assertion supplies it.
 
-The credential ID and salt are stored but not authenticated: neither is supplied as AES-GCM additional authenticated data, so a vault is cryptographically bound to its PRF output only. This is why each secret needs a fresh salt: vaults that share a PRF output share an encryption key.
+The credential ID and salt are not passed as AES-GCM additional authenticated data, so decryption binds the vault only to its PRF output. Vaults that share a PRF output share an encryption key, which is why each vault gets a fresh random salt.
 
 ## See also
 

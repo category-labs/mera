@@ -1,9 +1,9 @@
 ---
 title: WebAuthnClient
-description: An abstraction layer between mera's passkey functions and a platform's WebAuthn API.
+description: Adapter interface between mera's passkey functions and a platform's WebAuthn API.
 ---
 
-`WebAuthnClient` is the abstraction layer between mera's passkey functions and a platform's [WebAuthn](https://www.w3.org/TR/webauthn-3/) API. For each call, mera builds a request that the client converts to the platform's format and sends to the API.
+`WebAuthnClient` adapts mera's passkey functions to a platform's [WebAuthn](https://www.w3.org/TR/webauthn-3/) API. For each ceremony, mera passes a typed request that the client translates and forwards to the platform.
 
 The built-in browser client calls `navigator.credentials`. Apps on other platforms can provide a client that implements `createCredential` and `getCredential`.
 
@@ -41,9 +41,14 @@ The relying party ID, challenge, optional allowed credential, PRF salt, and opti
 
 The credential ID that answered and its optional PRF output.
 
-Requests and results use `Uint8Array` for binary values. When creation enables PRF but returns no output, mera calls `getCredential` with the same client and salt.
+## Contract
 
-A PRF output that is not 32 bytes fails with [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable). A [`MeraError`](/reference/errors/#meraerror) that a client throws reaches the caller unchanged, and anything else surfaces as [`PASSKEY_OPERATION_FAILED`](/reference/errors/#passkey_operation_failed) with the original error as its `cause`. When `getCredential` rejects during a creation's fallback assertion, the thrown `MeraError` also carries the created passkey as `credential`, copying a client-thrown `MeraError` with the same `code`, `message`, and `cause`. The built-in clients reject a cancelled ceremony with [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled) and reject creation with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) when `excludeCredentials` is non-empty and the authenticator reports a matched excluded credential.
+Requests and results use `Uint8Array` for binary values. When creation enables PRF without returning an output, mera calls `getCredential` with the same client and salt.
+
+- A PRF output that is not 32 bytes rejects with [`PRF_UNAVAILABLE`](/reference/errors/#prf_unavailable).
+- A [`MeraError`](/reference/errors/#meraerror) thrown by a client passes through unchanged; any other error is wrapped as [`PASSKEY_OPERATION_FAILED`](/reference/errors/#passkey_operation_failed) with the original error as `cause`.
+- If `getCredential` fails during a creation fallback assertion, the thrown `MeraError` carries the created passkey in `credential` (preserving `code`, `message`, and `cause` when the client threw a `MeraError`).
+- Built-in clients map cancelled ceremonies to [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled), and map matched `excludeCredentials` during creation to [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists).
 
 ## Usage
 
@@ -61,7 +66,10 @@ const { prfOutput } = await getPasskeyPrfOutput({
 
 The React Native client requires [react-native-passkey](https://github.com/f-23/react-native-passkey). It lives in a separate entry point, so the root package loads no React Native code.
 
-The client rejects with [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled) when react-native-passkey reports `UserCancelled`, `TimedOut`, or `NoCredentials`, and rejects creation with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) when `excludeCredentials` is non-empty and react-native-passkey reports `CredentialAlreadyExists`. With an omitted or empty `excludeCredentials`, `CredentialAlreadyExists` is left unmapped and surfaces through the passkey API as [`PASSKEY_OPERATION_FAILED`](/reference/errors/#passkey_operation_failed). In all of these `MeraError` rejections, the `cause` is react-native-passkey's `PasskeyError`.
+Error mapping (with `cause` set to react-native-passkey's `PasskeyError`):
+
+- [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled): `UserCancelled`, `TimedOut`, or `NoCredentials`.
+- [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists): `CredentialAlreadyExists` during creation when `excludeCredentials` is non-empty. When `excludeCredentials` is omitted or empty, `CredentialAlreadyExists` is left unmapped and surfaces as [`PASSKEY_OPERATION_FAILED`](/reference/errors/#passkey_operation_failed).
 
 ## See also
 

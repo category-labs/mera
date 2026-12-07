@@ -38,7 +38,7 @@ const digest32 = new Uint8Array(32);
 {
   using session = createSecp256k1SigningSession({ privateKey });
   session.signDigest(digest32);
-} // ended here
+}
 ```
 
 ## Errors

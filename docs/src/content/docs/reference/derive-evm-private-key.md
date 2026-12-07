@@ -3,7 +3,7 @@ title: deriveEvmPrivateKey
 description: Derives the private key of an EVM account from a PRF output.
 ---
 
-Derives the secp256k1 private key of an EVM account from a [PRF output](/concepts/passkeys-and-prf/). The PRF output is the entropy of a [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) phrase, and the key sits at the [BIP-44](https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki) path `m/44'/60'/0'/0/{accountIndex}` of the phrase's [BIP-32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) key tree.
+Derives the secp256k1 private key of an EVM account from a [PRF output](/concepts/passkeys-and-prf/). Treats the PRF output as [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) entropy and derives the key at the [BIP-44](https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki) path `m/44'/60'/0'/0/{accountIndex}` in the [BIP-32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) tree.
 
 ## Import
 

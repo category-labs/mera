@@ -65,7 +65,7 @@ Secret bytes to encrypt. Any non-empty length.
 - Type: `readonly PasskeyCredentialMetadata[]`
 - Optional; an empty list excludes nothing
 
-Credentials to exclude from creation. When the selected authenticator honors `excludeCredentials` and still holds one of these credentials, creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) instead of creating a duplicate. An authenticator that ignores `excludeCredentials` creates a new passkey as usual. Each `credentialId` must be non-empty canonical unpadded base64url.
+Credentials to exclude during creation. If the authenticator honors `excludeCredentials` and holds a match, creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists); otherwise it creates a new passkey. Each `credentialId` must be non-empty canonical unpadded base64url.
 
 ### options.timeout
 
@@ -102,9 +102,9 @@ A JSON-safe vault with `version`, `credential`, `prfSalt`, `nonce`, and `ciphert
 
 ## Notes
 
-The credential's [user handle](/concepts/passkeys-and-prf/#user-handles) (`user.id`) is 32 random bytes, generated per call, so each call adds a passkey and never overwrites one.
+The [user handle](/concepts/passkeys-and-prf/#user-handles) (`user.id`) is 32 random bytes per call, so each call creates a new passkey without overwriting existing ones.
 
-If the fallback ceremony or vault encryption fails after creation, the passkey remains on the authenticator and the error carries its metadata as [`credential`](/reference/errors/#meraerror).
+If a failure occurs after creation completes, the new passkey remains on the authenticator and the thrown error carries its metadata in [`credential`](/reference/errors/#meraerror).
 
 ## See also
 

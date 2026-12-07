@@ -27,7 +27,7 @@ const vault = parseSecretVault(localStorage.getItem("vault"));
 - Type: `unknown`
 - Required
 
-The secret vault as JSON text or an untrusted object. Strings are JSON-parsed first; objects are validated directly. Anything else fails validation, including the `null` a storage read returns when nothing is stored.
+JSON text or an untrusted object. Strings are parsed as JSON first; objects are validated directly. Any other value (including `null`) throws.
 
 ## Returns
 
@@ -37,7 +37,7 @@ import type { PasskeySecretVault } from "@category-labs/mera";
 type ReturnType = PasskeySecretVault;
 ```
 
-A validated vault with `version`, `credential`, `prfSalt`, `nonce`, and `ciphertext`. Its credential ID, PRF salt, nonce, and ciphertext are canonical base64url with checked lengths (salt 32 bytes, nonce 12 bytes, ciphertext at least the 16-byte GCM tag). Unknown fields are dropped. The [secret vault format](/reference/secret-vault-format/) page documents every field.
+A validated vault with `version`, `credential`, `prfSalt`, `nonce`, and `ciphertext`. Binary fields are checked for canonical unpadded base64url and required lengths (32-byte salt, 12-byte nonce, ciphertext at least 16 bytes for the GCM tag). Unknown fields are stripped. The [secret vault format](/reference/secret-vault-format/) page documents every field.
 
 ## Errors
 

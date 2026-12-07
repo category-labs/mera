@@ -24,7 +24,6 @@ const session = createEd25519SigningSession({
 });
 
 const address = getSolanaAddress(session.publicKey);
-// base58, like "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV"
 ```
 
 ## Parameters

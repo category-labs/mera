@@ -3,7 +3,7 @@ title: toViemAccount
 description: Adapts a secp256k1 signing session into a viem local account.
 ---
 
-Adapts a secp256k1 signing session into a viem local account. Every signing method signs through `session.signDigest`, so signing shows no passkey prompt. The function lives in the `@category-labs/mera/viem` entry point, which requires `viem` (`^2.28.0`) as an optional peer dependency; the root entry point does not use viem.
+Adapts a secp256k1 signing session into a viem local account. All signing methods call `session.signDigest` without a passkey prompt. Exported from `@category-labs/mera/viem`, which requires `viem` (`^2.28.0`) as an optional peer dependency.
 
 ## Import
 
@@ -51,7 +51,7 @@ Live secp256k1 signing session that backs the account. [createSecp256k1SigningSe
 ### options.nonceManager
 
 - Type: `NonceManager`, from viem
-- Optional; when omitted the account carries no nonce manager
+- Optional; no nonce manager when omitted
 
 viem nonce manager forwarded to the account. viem clients use it to assign transaction nonces automatically.
 
@@ -87,7 +87,7 @@ Resolves to the [EIP-712](https://eips.ethereum.org/EIPS/eip-712) signature for 
 
 ### signAuthorization(authorization)
 
-Signs an [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) authorization and resolves to the signed authorization object: the contract address, chain ID, and nonce together with the signature fields.
+Signs an [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) authorization and resolves to the signed object (contract address, chain ID, nonce, and signature fields).
 
 ### sign({ hash })
 

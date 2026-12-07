@@ -3,7 +3,7 @@ title: createPasskeyWithPrfOutput
 description: Creates a passkey and returns its deterministic PRF output in one call.
 ---
 
-Creates a [discoverable](/concepts/passkeys-and-prf/), user-verified passkey with the [WebAuthn](https://www.w3.org/TR/webauthn-3/) PRF extension enabled and returns its PRF output. It runs one creation ceremony and shows one user-verification prompt; when the authenticator does not evaluate the PRF at create time, it runs [getPasskeyPrfOutput](/reference/get-passkey-prf-output/) with the same salt, which shows a second.
+Creates a [discoverable](/concepts/passkeys-and-prf/), user-verified passkey with the [WebAuthn](https://www.w3.org/TR/webauthn-3/) PRF extension and returns its PRF output. Runs one creation ceremony; if the authenticator does not evaluate PRF during creation, it runs a fallback [getPasskeyPrfOutput](/reference/get-passkey-prf-output/) assertion with the same salt (two prompts total).
 
 ## Import
 
@@ -58,7 +58,7 @@ Human-readable display name for the authenticator UI.
 - Type: `readonly PasskeyCredentialMetadata[]`
 - Optional; an empty list excludes nothing
 
-Credentials to exclude from creation. When the selected authenticator honors `excludeCredentials` and still holds one of these credentials, creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists) instead of creating a duplicate. An authenticator that ignores `excludeCredentials` creates a new passkey as usual. Each `credentialId` must be non-empty canonical unpadded base64url.
+Credentials to exclude during creation. If the authenticator honors `excludeCredentials` and holds a match, creation rejects with [`PASSKEY_EXISTS`](/reference/errors/#passkey_exists); otherwise it creates a new passkey. Each `credentialId` must be non-empty canonical unpadded base64url.
 
 ### options.timeout
 
@@ -98,11 +98,11 @@ type ReturnType = Promise<createPasskeyWithPrfOutput.Result>;
 
 ## Notes
 
-The credential is requested with fixed parameters: ES256 or RS256 key types, attestation `"none"` (no statement about the authenticator's make is requested), a required resident key, and required user verification. Resident key is the WebAuthn term for a [discoverable](/concepts/passkeys-and-prf/) credential. The user-verification requirement is not configurable ([Passkeys and the PRF extension](/concepts/passkeys-and-prf/#user-verification) explains the mechanism).
+Creation uses fixed WebAuthn parameters: ES256 or RS256 keys, attestation `"none"`, a required [discoverable](/concepts/passkeys-and-prf/) (resident) key, and required [user verification](/concepts/passkeys-and-prf/#user-verification) (not configurable).
 
-WebAuthn challenges and the credential's [user handle](/concepts/passkeys-and-prf/#user-handles) (`user.id`) are generated internally, 32 random bytes each. A fresh handle per call means each call adds a passkey and never overwrites one.
+Challenges and the [user handle](/concepts/passkeys-and-prf/#user-handles) (`user.id`) are 32 random bytes generated per call, so each call creates a new passkey without overwriting existing ones.
 
-Any failure after the creation ceremony completes leaves the passkey on the authenticator: it appears in the authenticator's passkey list, and the thrown error carries its metadata as [`credential`](/reference/errors/#meraerror).
+If a failure occurs after creation completes, the new passkey remains on the authenticator and the thrown error carries its metadata in [`credential`](/reference/errors/#meraerror).
 
 ## See also
 

@@ -6,8 +6,9 @@ every restart, and the house stakes accounts with play money on demand.
 
 `evm/` runs anvil from [Foundry](https://getfoundry.sh) with
 `--network monad` behind a guard server (`evm/server.mts`). The guard
-forwards the `eth_*`, `net_*`, and `web3_*` namespaces, refuses anvil's
-cheat methods, and adds three behaviors of its own:
+forwards an explicit allowlist of read-only JSON-RPC methods plus
+`eth_sendRawTransaction`, refuses everything else (including anvil's cheat and
+unlocked-account methods), and adds three behaviors of its own:
 
 - `demo_fundAccount(address)` tops a balance below 100 DEMON up by 10,000
   and is a no-op otherwise.

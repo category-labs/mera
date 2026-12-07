@@ -73,7 +73,7 @@
     "publint": "0.3.25",
     "react-native-passkey": "3.7.0",
     "typescript": "7.0.2",
-    "viem": "2.58.8"
+    "viem": "2.58.10"
   },
   "peerDependencies": {
     "@wagmi/core": "^3.0.0",

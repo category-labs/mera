@@ -27,6 +27,6 @@
     "react-native-passkey": "3.7.0",
     "sharp": "^0.35.6",
     "typescript": "6.0.3",
-    "viem": "2.58.8"
+    "viem": "2.58.10"
   }
 }

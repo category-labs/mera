@@ -27,6 +27,7 @@ import {
   verifyMessage,
   verifyTypedData,
 } from "viem";
+import type { WebAuthnClient } from "../dist/index.js";
 import {
   createSecp256k1SigningSession,
   deriveEvmPrivateKey,
@@ -35,7 +36,6 @@ import {
 } from "../dist/index.js";
 import { createReactNativeWebAuthnClient } from "../dist/react-native-webauthn-client-internal.js";
 import { mera } from "../dist/wagmi.js";
-import type { WebAuthnClient } from "../dist/webauthn.js";
 import { DEFAULT_PRF_SALT, expectError, rp, user } from "./helpers.js";
 
 // wagmi prefixes the connector's "mera.account" key with its own "wagmi.".

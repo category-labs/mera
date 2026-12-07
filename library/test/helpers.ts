@@ -1,6 +1,6 @@
 import { hexToBytes } from "@noble/hashes/utils.js";
 import { expect } from "@playwright/test";
-import type { WebAuthnClient } from "../dist/webauthn.js";
+import type { WebAuthnClient } from "../dist/index.js";
 
 // sha256("mera.prf.salt.v1"): the fixed default salt documented on
 // getPasskeyPrfOutput.

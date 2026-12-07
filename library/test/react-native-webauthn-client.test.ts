@@ -5,8 +5,8 @@ import type {
   PasskeyGetRequest,
   PasskeyGetResult,
 } from "react-native-passkey";
+import type { WebAuthnClient } from "../dist/index.js";
 import { createReactNativeWebAuthnClient } from "../dist/react-native-webauthn-client-internal.js";
-import type { WebAuthnClient } from "../dist/webauthn.js";
 
 type PlatformApi = Parameters<typeof createReactNativeWebAuthnClient>[0];
 

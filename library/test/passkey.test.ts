@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { MeraError } from "../dist/errors.js";
 import {
   createPasskeyWithPrfOutput,
   getPasskeyPrfOutput,
-} from "../dist/passkey.js";
+  MeraError,
+} from "../dist/index.js";
 import {
   CREDENTIAL_ID_BASE64URL,
   CREDENTIAL_ID_BYTES,

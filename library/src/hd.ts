@@ -54,21 +54,22 @@ function slip10Ed25519PrivateKey(
   path: readonly number[]
 ): Uint8Array<ArrayBuffer> {
   // Each node is the 32-byte key followed by the 32-byte chain code.
+  const data = new Uint8Array(37);
+  const dataView = new DataView(data.buffer);
   let node = hmac(sha512, SLIP10_ED25519_MASTER_KEY, seed);
 
   try {
     for (const index of path) {
       const parent = node;
-      const data = new Uint8Array(37);
       data.set(parent.subarray(0, 32), 1);
-      new DataView(data.buffer).setUint32(33, index);
+      dataView.setUint32(33, index);
       node = hmac(sha512, parent.subarray(32), data);
-      data.fill(0);
       parent.fill(0);
     }
 
     return node.slice(0, 32);
   } finally {
+    data.fill(0);
     node.fill(0);
   }
 }

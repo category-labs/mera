@@ -6,10 +6,6 @@
   font-family: "Satoshi", -apple-system, system-ui, sans-serif;
 }
 
-a {
-  color: var(--accent);
-}
-
 /* Passkey tab: a centered sign-in layout. */
 .app.signin {
   flex: 0 0 auto;

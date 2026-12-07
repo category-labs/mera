@@ -136,13 +136,17 @@ function drawFingerprint(fingerprint: Uint8Array): void {
   }
 }
 
+function isInputField(value: string | undefined): value is keyof ModelInputs {
+  return value !== undefined && Object.hasOwn(inputs, value);
+}
+
 const chipControls: Array<{
   field: keyof ModelInputs;
   chip: HTMLButtonElement;
 }> = [];
 for (const group of document.querySelectorAll<HTMLElement>(".chips")) {
-  const field = group.dataset.field as keyof ModelInputs | undefined;
-  if (!field) {
+  const { field } = group.dataset;
+  if (!isInputField(field)) {
     continue;
   }
   for (const chip of group.querySelectorAll<HTMLButtonElement>(".chip")) {

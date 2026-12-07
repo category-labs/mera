@@ -42,9 +42,7 @@ const credential: PasskeyCredentialMetadata | undefined =
     ? undefined
     : {
         credentialId,
-        transports: transports
-          ? (transports.split(",") as PasskeyCredentialMetadata["transports"])
-          : undefined,
+        transports: transports ? transports.split(",") : undefined,
       };
 
 function isAction(value: string | null): value is Action {

@@ -2,7 +2,7 @@
 
 Accounts on any chain and platform, from a passkey.
 
-mera is a TypeScript library for creating accounts from a passkey. It derives 32 secret bytes from a passkey, turns them into standard account keys, and runs signing sessions. Storage, recovery, and funding stay under application control.
+mera is a TypeScript library for creating accounts from a passkey. It derives 32 secret bytes from a passkey, turns them into standard account keys, and runs signing sessions. Storage, recovery, and product features such as funding stay under application control.
 
 Developers can use mera to:
 

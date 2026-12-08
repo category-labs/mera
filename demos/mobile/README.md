@@ -10,7 +10,7 @@ The app can:
 - fund the account with play money from the demo faucet;
 - buy and sell shares silently using the signing session;
 - track position profit and loss;
-- store the account on the device and unlock it with biometrics instead of a passkey prompt;
+- store the account on the device and unlock it with a biometric or device credential instead of a passkey prompt;
 - reveal the recovery phrase after a fresh passkey check.
 
 ## Requirements
@@ -96,13 +96,13 @@ npm run build
 
 ## Account storage and locking
 
-After passkey creation or sign-in, the app saves the PRF output in
-biometric-gated secure storage and the account address in ungated storage
-([src/storage.ts](src/storage.ts)).
+After passkey creation or sign-in, the app saves the PRF output in secure
+storage gated by a biometric or device credential, and saves the account address
+in ungated storage ([src/storage.ts](src/storage.ts)).
 
 On launch, the app reads only the address so balances render without a prompt.
-The first trade unlocks the stored PRF output with biometrics and derives the
-signing key without another passkey prompt.
+The first trade unlocks the stored PRF output with a biometric or device
+credential and derives the signing key without another passkey prompt.
 
 - **Lock** ends the signing session and keeps the stored account.
 - **Sign out** ends the session and clears the stored account without deleting

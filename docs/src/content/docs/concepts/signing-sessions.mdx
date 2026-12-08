@@ -26,7 +26,7 @@ Sessions also implement `Symbol.dispose`, so a `using` declaration calls `end()`
 
 ## How long to keep a session
 
-After `end()`, signing again requires fresh key material from a new passkey ceremony and prompt. Session lifetime trades prompt frequency against how long the key stays in memory.
+Once the session ends and the caller clears its own copy of the key material, re-deriving a passkey account or decrypting a vault requires a new ceremony and prompt. Session lifetime trades prompt frequency against how long the key stays in memory.
 
 Apps that sign repeatedly can keep a session open for a burst of activity and end it afterward. Apps that sign rarely can create a session just to read the public key, end it, zero the private key, identify the account by address, and run a fresh ceremony when signing.
 

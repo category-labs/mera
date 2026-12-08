@@ -7,7 +7,7 @@ import PrfFunction from "../../../assets/diagrams/prf-function.svg";
 
 A passkey is a [WebAuthn](https://www.w3.org/TR/webauthn-3/) credential. WebAuthn is the browser standard for signing in with key pairs instead of passwords. A credential is one such key pair, created at a website's request by an authenticator: a phone, a password manager, or a hardware key. The private key never leaves the authenticator.
 
-**Passkeys are bound to a relying party ID.** The `rpId` is a domain, and a credential created under one rpId cannot be used under another.
+**Passkeys are bound to a relying party ID.** The `rpId` is a domain, and a credential created under one `rpId` cannot be used under another.
 
 **Passkeys sync.** Platform authenticators (operating system or password manager credential stores such as iCloud Keychain, Google Password Manager, and 1Password) sync credentials across devices.
 
@@ -15,9 +15,9 @@ A passkey is a [WebAuthn](https://www.w3.org/TR/webauthn-3/) credential. WebAuth
 
 ## User handles
 
-**A passkey has a [user handle](https://www.w3.org/TR/webauthn-3/#user-handle), the id of the account it belongs to on that site.** WebAuthn calls it `user.id`.
+A passkey has a [user handle](https://www.w3.org/TR/webauthn-3/#user-handle) (`user.id`), which identifies the account on that site.
 
-Creating a passkey with an existing rpId and user handle overwrites the old one, replacing its key pair and PRF. mera generates a random 32-byte handle per creation so new passkeys do not overwrite existing ones.
+Creating a passkey with an existing `rpId` and user handle overwrites the old one, replacing its key pair and PRF. mera generates a random 32-byte handle per creation so new passkeys do not overwrite existing ones.
 
 ## User verification
 

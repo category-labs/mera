@@ -124,6 +124,10 @@ try {
 }
 ```
 
+## Disconnect
+
+`disconnect(config)` deletes the stored account, so the next page reload does not reconnect.
+
 ## Pad gas estimates
 
 The connector sends transactions through viem with the config's chain, so a chain's `prepareTransactionRequest` hook applies to them. On a chain that charges the full gas limit, such as Monad, the hook can add a margin to each estimate:
@@ -143,10 +147,6 @@ const monad = defineChain({
   ],
 });
 ```
-
-## Disconnect
-
-`disconnect(config)` deletes the stored account, so the next page load does not reconnect.
 
 ## See also
 

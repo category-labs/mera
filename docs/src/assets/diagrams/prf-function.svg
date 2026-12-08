@@ -1,8 +1,8 @@
 <svg
   class="mera-diagram"
-  height="416"
+  height="362"
   role="img"
-  viewBox="0 0 680 416"
+  viewBox="0 0 680 362"
   width="680"
   xmlns="http://www.w3.org/2000/svg"
 >
@@ -65,13 +65,5 @@
   <text text-anchor="middle" x="452" y="310">PRF output</text>
   <text class="d-sub" text-anchor="middle" x="452" y="329">
     32 bytes, stable
-  </text>
-
-  <text class="d-note" text-anchor="middle" x="340" y="380">
-    The same credential, rpId, and salt produce the same 32 bytes on every
-    synced device.
-  </text>
-  <text class="d-note" text-anchor="middle" x="340" y="402">
-    A different salt produces unrelated output: salts are namespaces.
   </text>
 </svg>

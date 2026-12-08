@@ -3,7 +3,7 @@ title: decryptSecretVaultWithPasskey
 description: Performs a passkey assertion and decrypts one secret vault.
 ---
 
-Performs the passkey [assertion](/concepts/passkeys-and-prf/#ceremonies-and-prompts) for a parsed vault and decrypts its secret. Runs one assertion ceremony.
+Decrypts a parsed secret vault using the passkey stored in it. Runs one [assertion](/concepts/passkeys-and-prf/#ceremonies-and-prompts) ceremony.
 
 ## Import
 
@@ -77,10 +77,6 @@ The decrypted secret bytes as a fresh allocation.
 - [`CRYPTO_UNAVAILABLE`](/reference/errors/#crypto_unavailable): the runtime provides no `crypto.getRandomValues` or `crypto.subtle`, or its `crypto.subtle` lacks the HKDF or AES-GCM support the vault needs.
 - [`PASSKEY_CANCELLED`](/reference/errors/#passkey_cancelled)
 - [`PASSKEY_OPERATION_FAILED`](/reference/errors/#passkey_operation_failed)
-
-## Notes
-
-The WebAuthn challenge is generated internally.
 
 ## See also
 

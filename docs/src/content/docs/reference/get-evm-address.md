@@ -48,3 +48,9 @@ The EIP-55 mixed-case checksummed address as a `0x`-prefixed string. `EvmAddress
 ## Errors
 
 - [`INPUT_INVALID`](/reference/errors/#input_invalid): `publicKey` is not valid secp256k1 (wrong length, wrong prefix, or not a point on the curve).
+
+## See also
+
+- [getSolanaAddress](/reference/get-solana-address/): the Solana counterpart.
+- [createSecp256k1SigningSession](/reference/create-secp256k1-signing-session/): produces `session.publicKey`.
+- [Keys and accounts](/concepts/entropy-keys-and-accounts/): how public keys become addresses.

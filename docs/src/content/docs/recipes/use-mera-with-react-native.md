@@ -3,10 +3,13 @@ title: Use mera with React Native
 description: Configure mera passkeys in a React Native app.
 ---
 
-## Requirements
+Use `reactNativeWebAuthnClient` from `@category-labs/mera/react-native-webauthn-client` to run [WebAuthn](https://www.w3.org/TR/webauthn-3/) passkey ceremonies in a React Native app.
 
-- An HTTPS host for the relying party ID.
-- `crypto.getRandomValues`. Hermes does not provide it, so Hermes apps need a polyfill.
+Prerequisites:
+
+- iOS 18 or later, or Android 9 or later, with a PRF-capable passkey provider ([authenticator support](/authenticator-support/)).
+- An HTTPS host for the relying party ID (`rpId`).
+- A `crypto.getRandomValues` polyfill on Hermes (Hermes does not provide it).
 
 ## Install the packages
 
@@ -14,7 +17,7 @@ description: Configure mera passkeys in a React Native app.
 npm install @category-labs/mera react-native-passkey
 ```
 
-## Example polyfill
+## Polyfill crypto.getRandomValues
 
 This Expo example uses `expo-crypto`:
 
@@ -132,9 +135,9 @@ Both results contain a credential ID and PRF output. [Create passkey accounts](/
 
 An app can use this client or provide its own `WebAuthnClient`.
 
-## Optional storage
+## Store the account locally (optional)
 
-A mobile app can store the credential ID and PRF output in secure device storage. It can then restore the account without another passkey request.
+A mobile app can store the credential ID and PRF output in secure device storage gated by a biometric or device credential, restoring the account without another passkey prompt.
 
 ## See also
 

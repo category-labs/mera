@@ -46,7 +46,7 @@ The AES-GCM ciphertext with its 16-byte authentication tag appended, as canonica
 
 ## Fields not stored
 
-The encryption key and the PRF output are never stored. The rpId is also absent; the unlock assertion supplies it.
+The encryption key and the PRF output are never stored. The `rpId` is also absent; the unlock assertion supplies it.
 
 The credential ID and salt are not passed as AES-GCM additional authenticated data, so decryption binds the vault only to its PRF output. Vaults that share a PRF output share an encryption key, which is why each vault gets a fresh random salt.
 

@@ -85,7 +85,7 @@ The provider that `getProvider` returns answers these methods:
 
 Other `eth_sign*`, `personal_*`, and `wallet_*` methods reject with `MethodNotSupportedRpcError` (code -32004), including EIP-5792 `wallet_sendCalls` (viem's `sendCalls` with `experimental_fallback: true` sends individual transactions instead).
 
-Requests reject with `InvalidParamsRpcError` (code -32602) before prompting when a transaction includes blobs, an EIP-7702 authorization, or non-standard fields, or when typed data's domain `chainId` does not match the active chain. All other RPC methods forward to the transport.
+Requests reject with `InvalidParamsRpcError` (code -32602) before prompting when a transaction includes blobs, an EIP-7702 authorization, or non-standard fields, or when a transaction or typed data's domain `chainId` does not match the active chain. All other RPC methods forward to the transport.
 
 ## Errors
 
@@ -99,7 +99,7 @@ Other ceremony errors reject `connect` directly with `MeraError` (such as [`PASS
 
 The connector stores the address, credential metadata, `rp.id`, and `accountIndex` (never key material) under `mera.account` in wagmi's configured storage. Reconnecting ignores records for a different `rp.id` or `accountIndex`, and `disconnect` removes the record. With `storage: null`, the connection lasts until page unload.
 
-The connector starts on the config's first chain after a page load.
+The connector starts on the config's first chain after a page reload.
 
 ## See also
 

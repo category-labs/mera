@@ -46,3 +46,9 @@ A base58-encoded 32-byte address.
 ## Errors
 
 - [`INPUT_INVALID`](/reference/errors/#input_invalid): `publicKey` is not 32 bytes.
+
+## See also
+
+- [getEvmAddress](/reference/get-evm-address/): the EVM counterpart.
+- [createEd25519SigningSession](/reference/create-ed25519-signing-session/): produces `session.publicKey`.
+- [Keys and accounts](/concepts/entropy-keys-and-accounts/): how public keys become addresses.

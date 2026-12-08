@@ -3,7 +3,7 @@ title: decryptSecretVaultWithPasskey
 description: Performs a passkey assertion and decrypts one secret vault.
 ---
 
-Decrypts a parsed secret vault using the passkey stored in it. Runs one [assertion](/concepts/passkeys-and-prf/#ceremonies-and-prompts) ceremony.
+Decrypts a parsed secret vault using the passkey identified by its stored credential metadata. Runs one [assertion](/concepts/passkeys-and-prf/#ceremonies-and-prompts) ceremony.
 
 ## Import
 

@@ -60,7 +60,7 @@ The authenticator refused to create a passkey because it already holds one liste
 
 ### CRYPTO_UNAVAILABLE
 
-A Web Crypto primitive is unavailable. The passkey APIs need `crypto.getRandomValues`; the secret-vault APIs also need `crypto.subtle` (requires HTTPS or `localhost` during development).
+A Web Crypto primitive is unavailable. The passkey APIs need `crypto.getRandomValues`; the secret-vault APIs also need `crypto.subtle` with HKDF and AES-GCM support (requires HTTPS or `localhost` during development).
 
 ### PRF_UNAVAILABLE
 

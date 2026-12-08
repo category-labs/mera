@@ -5,6 +5,11 @@ description: Send an EVM transaction from a passkey account with viem.
 
 [toViemAccount](/reference/to-viem-account/) adapts a [signing session](/concepts/signing-sessions/) into a [viem](https://viem.sh) local account so viem can sign and broadcast transactions using the session key.
 
+Prerequisites:
+
+- `@category-labs/mera` and `viem` installed (`viem` is an optional peer dependency).
+- A [PRF](/concepts/passkeys-and-prf/)-capable authenticator ([authenticator support](/authenticator-support/)).
+
 ## Sign in
 
 ```ts
@@ -30,7 +35,7 @@ const privateKey = deriveEvmPrivateKey({ prfOutput, accountIndex: 0 });
 
 ## Create the viem account
 
-`toViemAccount` is exported from `@category-labs/mera/viem` and requires `viem` as an optional peer dependency.
+`toViemAccount` is exported from `@category-labs/mera/viem`.
 
 ```ts
 declare const privateKey: Uint8Array;

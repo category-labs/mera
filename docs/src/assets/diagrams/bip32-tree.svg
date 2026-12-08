@@ -1,8 +1,8 @@
 <svg
   class="mera-diagram"
-  height="308"
+  height="272"
   role="img"
-  viewBox="0 0 640 308"
+  viewBox="0 0 640 272"
   width="640"
   xmlns="http://www.w3.org/2000/svg"
 >
@@ -62,9 +62,5 @@
   <text text-anchor="middle" x="522" y="220">Solana account 0</text>
   <text class="d-sub" text-anchor="middle" x="522" y="239">
     Ed25519 · SLIP-0010
-  </text>
-
-  <text class="d-note" text-anchor="middle" x="320" y="290">
-    The same seed and path produce the same key on any machine.
   </text>
 </svg>

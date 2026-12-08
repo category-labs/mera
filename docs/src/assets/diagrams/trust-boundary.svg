@@ -11,7 +11,7 @@
     in it, and the app holds the derived key in memory. The app reaches the
     authenticator through mera, which runs the WebAuthn ceremonies. The
     authenticator sits outside the page: it holds the passkey and PRF, the key
-    never leaves, and it asks for user verification. Any page under the rpId can
+    never leaves, and it requires user verification. Any page under the rpId can
     run a ceremony and read the PRF output.
   </title>
   <defs>
@@ -58,6 +58,6 @@
     the key never leaves
   </text>
   <text class="d-sub" text-anchor="middle" x="574" y="186">
-    asks for user verification
+    requires user verification
   </text>
 </svg>

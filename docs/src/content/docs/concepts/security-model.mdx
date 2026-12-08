@@ -7,13 +7,13 @@ import TrustBoundary from "../../../assets/diagrams/trust-boundary.svg";
 
 mera derives software keys in application memory. The [PRF output](/concepts/passkeys-and-prf/) and every key derived from it live in the calling code's memory; only the passkey private key stays inside the authenticator.
 
-The host environment determines who can reach those bytes. In a web page, every loaded script shares the JavaScript environment with mera. The diagram below shows a web page under the rpId.
+The host environment determines who can reach those bytes. In a web page, every loaded script shares the JavaScript environment with mera. The diagram below shows a web page under the `rpId`.
 
-- Anyone who controls a hostname under the rpId (the relying party domain) can serve a page there, run a ceremony, and obtain the PRF output.
+- Anyone who controls a hostname under the `rpId` (the relying party domain) can serve a page there, run a ceremony, and obtain the PRF output.
 - Any script in the same JavaScript environment (including injected scripts or compromised dependencies) can override browser APIs to capture the PRF output or sign with a live session. Extension content scripts stay isolated unless they inject code into the page.
 - mera trusts the configured [`WebAuthnClient`](/reference/web-authn-client/), including `react-native-passkey` when using the React Native client.
 - Losing the passkey without a backup or export loses access to its accounts.
-- A passkey works only under its original rpId. Moving domains breaks passkey account derivation and vault decryption, so accounts need an export path before any domain migration.
+- A passkey works only under its original `rpId`. Moving domains breaks passkey account derivation and vault decryption, so accounts need an export path before any domain migration.
 - Reusing one PRF output across multiple secrets derives the same encryption key, so exposing that key exposes them all. The vault functions avoid this by generating a fresh random 32-byte salt per secret.
 - Runtime dependencies are limited to `@noble/*` and `@scure/*`, audited cryptography libraries.
 

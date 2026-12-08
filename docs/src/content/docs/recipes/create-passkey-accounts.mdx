@@ -73,7 +73,7 @@ Without a stored record, the browser can pick any discoverable passkey for `rpId
 
 ## Offer one button
 
-When no credential is stored, a single "Continue with passkey" button can try signing in silently on this device first. `immediate: true` checks only local passkeys and rejects immediately without a prompt when none exists:
+When no credential is stored, a single "Continue with passkey" button can try signing in with a passkey on this device first. `immediate: true` checks only local passkeys and rejects without a prompt when none exists:
 
 ```ts
 const rpId = "account.example.com";

@@ -12,13 +12,13 @@
   },
   "dependencies": {
     "@category-labs/mera": "*",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@noble/hashes": "2.4.0",
-    "@scure/bip39": "^2.4.0"
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@noble/hashes": "2.5.0",
+    "@scure/bip39": "^2.5.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   }
 }

@@ -60,24 +60,24 @@
     "test:e2e": "npm test -- --project chromium-e2e"
   },
   "dependencies": {
-    "@noble/curves": "2.4.0",
-    "@noble/hashes": "2.4.0",
-    "@scure/base": "2.4.0",
-    "@scure/bip32": "2.4.0",
-    "@scure/bip39": "2.4.0"
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.5.1",
+    "@scure/bip32": "2.5.0",
+    "@scure/bip39": "2.5.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@wagmi/core": "3.6.10",
     "publint": "0.3.25",
-    "react-native-passkey": "3.7.0",
+    "react-native-passkey": "3.7.1",
     "typescript": "7.0.2",
     "viem": "2.58.10"
   },
   "peerDependencies": {
     "@wagmi/core": "^3.0.0",
-    "react-native-passkey": "3.7.0",
+    "react-native-passkey": "3.7.1",
     "viem": "^2.57.18"
   },
   "peerDependenciesMeta": {

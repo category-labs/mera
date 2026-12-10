@@ -3,7 +3,7 @@ title: toViemAccount
 description: Adapts a secp256k1 signing session into a viem local account.
 ---
 
-Adapts a secp256k1 signing session into a viem local account. All signing methods call `session.signDigest` without a passkey prompt. Exported from `@category-labs/mera/viem`, which requires `viem` (`^2.28.0`) as an optional peer dependency.
+Adapts a secp256k1 signing session into a viem local account. All signing methods call `session.signDigest` without a passkey prompt. Exported from `@category-labs/mera/viem`, which requires `viem` (`^2.57.18`) as an optional peer dependency.
 
 ## Import
 

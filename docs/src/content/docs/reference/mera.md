@@ -3,7 +3,7 @@ title: mera
 description: A wagmi connector for passkey accounts.
 ---
 
-Creates a [wagmi](https://wagmi.sh) connector for a [passkey account](/concepts/passkey-accounts/). Connecting prompts for a passkey. By default, each signing request prompts again and ends its [signing session](/concepts/signing-sessions/) when done, so no key stays in memory between requests. Exported from `@category-labs/mera/wagmi`, which requires `@wagmi/core` (`^3.0.0`) and `viem` (`^2.28.0`) as optional peer dependencies.
+Creates a [wagmi](https://wagmi.sh) connector for a [passkey account](/concepts/passkey-accounts/). Connecting prompts for a passkey. By default, each signing request prompts again and ends its [signing session](/concepts/signing-sessions/) when done, so no key stays in memory between requests. Exported from `@category-labs/mera/wagmi`, which requires `@wagmi/core` (`^3.0.0`) and `viem` (`^2.57.18`) as optional peer dependencies.
 
 ## Import
 

@@ -10,12 +10,12 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/starlight": "^0.43.3",
     "@category-labs/mera": "*",
     "@ec-ts/twoslash": "1.0.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@wagmi/core": "3.6.10",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "expo-crypto": "58.0.9",
     "expressive-code-twoslash": "0.6.2",
     "typescript": "6.0.3",

@@ -19,6 +19,6 @@
     "expo-crypto": "58.0.9",
     "expressive-code-twoslash": "0.6.2",
     "typescript": "6.0.3",
-    "viem": "2.58.10"
+    "viem": "2.58.13"
   }
 }

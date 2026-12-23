@@ -67,7 +67,7 @@
     "@scure/bip39": "2.5.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
     "@wagmi/core": "3.6.10",
     "publint": "0.3.25",

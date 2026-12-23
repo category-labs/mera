@@ -36,7 +36,7 @@
     "viem": "2.58.10"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/react": "~19.3.3",
     "typescript": "^7.0.2"
   }

@@ -13,7 +13,7 @@
   "dependencies": {
     "@category-labs/mera": "*",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@noble/hashes": "2.5.0",
+    "@noble/hashes": "2.5.1",
     "@scure/bip39": "^2.5.0"
   },
   "devDependencies": {
